@@ -78,7 +78,13 @@
     </x-inertia::head>
 </head>
 
-<body class="font-sans antialiased">
+{{-- Layout sets the page's body class after hydration. The homepage and error page
+classes change `.content-wrapper`/`main` layout, so render those server-side too,
+otherwise the first paint shifts when the class arrives (CLS). --}}
+<body @class([
+    'homepage' => $page['component'] === 'welcome',
+    'error' => $page['component'] === 'error',
+])>
     <x-inertia::app />
     <div id="modal-root"></div>
 </body>

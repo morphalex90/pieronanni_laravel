@@ -168,3 +168,9 @@ it('throttles repeated cv requests from the same address', function () {
 
     $this->get('pdf-throttle-probe')->assertStatus(429);
 });
+
+it('renders the homepage body class server-side so the first paint does not shift', function () {
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertSee('<body class="homepage">', false);
+});
