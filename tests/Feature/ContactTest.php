@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Mail\Contact as MailContact;
 use App\Models\Contact;
+use App\Models\Country;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
 
@@ -55,6 +56,22 @@ it('saves the contact form data in DB', function () {
         ->and($contact->user_agent)->toBe('TestAgent');
 });
 
+it('stores the visitor country from the Cloudflare header', function () {
+    $country = Country::factory()->create(['code' => 'GB']);
+
+    $this->post(route('contact.store'), contactPayload(), ['CF-IPCountry' => 'GB'])
+        ->assertSessionHasNoErrors();
+
+    expect(Contact::first()->country_id)->toBe($country->id);
+});
+
+it('leaves the country empty when the Cloudflare header is unknown', function () {
+    $this->post(route('contact.store'), contactPayload(), ['CF-IPCountry' => 'XX'])
+        ->assertSessionHasNoErrors();
+
+    expect(Contact::first()->country_id)->toBeNull();
+});
+
 it('queues the notification email with only validated input', function () {
     $this->post(route('contact.store'), contactPayload([
         'is_admin' => true,
@@ -66,7 +83,6 @@ it('queues the notification email with only validated input', function () {
             'name' => 'John Doe',
             'email' => 'john@example.com',
             'message' => 'Hello, this is a test message!',
-            'privacy' => 1,
         ]);
 
         return $mail->hasTo('piero.nanni@gmail.com')

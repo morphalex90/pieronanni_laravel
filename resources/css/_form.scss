@@ -44,6 +44,13 @@
         gap: 15px;
     }
 
+    &__counter {
+        margin: 4px 8px 0 0;
+        font-size: 12px;
+        text-align: right;
+        color: rgba(255, 255, 255, 0.6);
+    }
+
     &__consent {
         display: flex;
         align-items: center;
@@ -69,6 +76,18 @@
 }
 
 .contact {
+    &__subtitle {
+        margin-top: -10px;
+        margin-bottom: 30px;
+        color: rgba(255, 255, 255, 0.75);
+    }
+
+    &__aside {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
+
     &__spotify {
         border-radius: 12px;
 
@@ -96,6 +115,17 @@
 
     &__flash {
         margin-top: 15px;
+
+        &--error {
+            color: #ff6b8b;
+        }
+    }
+}
+
+// The form is the page's main action, so it gets twice the width of the playlist column.
+@media only screen and (min-width: 768px) {
+    .d-flex > .contact__main {
+        flex-grow: 2;
     }
 }
 
