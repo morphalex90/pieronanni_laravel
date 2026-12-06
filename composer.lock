@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "eea2aef5bd1c3ab807c552b314e8360a",
+    "content-hash": "577d693cdd455f34fb25214bca3b1eaf",
     "packages": [
         {
             "name": "anourvalar/eloquent-serialize",
@@ -5066,6 +5066,93 @@
             "published-time": "2026-10-20T17:48:30+00:00"
         },
         {
+            "name": "nforst/fagus",
+            "version": "v1.4.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/nforst/fagus.git",
+                "reference": "fdedb8a5fc556effef8dc48adb0766d1d780a861"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/nforst/fagus/zipball/fdedb8a5fc556effef8dc48adb0766d1d780a861",
+                "reference": "fdedb8a5fc556effef8dc48adb0766d1d780a861",
+                "shasum": ""
+            },
+            "require": {
+                "composer-plugin-api": "^2.0",
+                "php": "^8.3"
+            },
+            "conflict": {
+                "laravel/framework": "<13.0"
+            },
+            "require-dev": {
+                "laravel/pint": "^1.32",
+                "orchestra/testbench": "^11.0",
+                "phpunit/phpunit": "^12.0",
+                "psr/simple-cache": "^3.0",
+                "spatie/laravel-pdf": "^2.0"
+            },
+            "suggest": {
+                "laravel/framework": "PDFs from Blade views, with a facade, responses and filesystem disks (Laravel 13)",
+                "psr/simple-cache": "Keeps what a resolver fetched in a PSR-16 cache, with cache() (^3.0)",
+                "spatie/laravel-pdf": "Fagus as the `fagus` driver of laravel-pdf (^2.0)"
+            },
+            "bin": [
+                "php/fagus/bin/fagus-install"
+            ],
+            "type": "composer-plugin",
+            "extra": {
+                "class": "Fagus\\Composer\\Plugin",
+                "laravel": {
+                    "aliases": {
+                        "Fagus": "Fagus\\Laravel\\Facades\\Fagus"
+                    },
+                    "providers": [
+                        "Fagus\\Laravel\\FagusServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Fagus\\": "php/fagus/src/",
+                    "Fagus\\Laravel\\": "php/laravel/src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT OR Apache-2.0"
+            ],
+            "authors": [
+                {
+                    "name": "Niklas Forst",
+                    "homepage": "https://github.com/nforst"
+                }
+            ],
+            "description": "HTML and CSS to PDF for PHP and Laravel, without a browser: renders like Chrome prints, with PDF/A, PDF/UA and ZUGFeRD/Factur-X.",
+            "homepage": "https://fagus.niklasforst.de",
+            "keywords": [
+                "PDFA",
+                "ZUGFeRD",
+                "blade",
+                "css",
+                "factur-x",
+                "html",
+                "html-to-pdf",
+                "laravel",
+                "paged-media",
+                "pdf",
+                "pdf-ua",
+                "php"
+            ],
+            "support": {
+                "issues": "https://github.com/nforst/fagus/issues",
+                "source": "https://github.com/nforst/fagus"
+            },
+            "time": "2026-12-04T18:06:15+00:00",
+            "published-time": "2026-12-04T18:24:51+00:00"
+        },
+        {
             "name": "nunomaduro/termwind",
             "version": "v2.4.1",
             "source": {
@@ -6707,75 +6794,6 @@
             ],
             "time": "2026-11-19T14:23:20+00:00",
             "published-time": "2026-11-19T14:26:01+00:00"
-        },
-        {
-            "name": "spatie/browsershot",
-            "version": "5.5.2",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/spatie/browsershot.git",
-                "reference": "1a08cdbf939d7fcdcb578161f4e39eaeb8f37e32"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/spatie/browsershot/zipball/1a08cdbf939d7fcdcb578161f4e39eaeb8f37e32",
-                "reference": "1a08cdbf939d7fcdcb578161f4e39eaeb8f37e32",
-                "shasum": ""
-            },
-            "require": {
-                "ext-fileinfo": "*",
-                "ext-json": "*",
-                "php": "^8.2",
-                "spatie/temporary-directory": "^2.0",
-                "symfony/process": "^6.0|^7.0|^8.0"
-            },
-            "require-dev": {
-                "pestphp/pest": "^3.0|^4.0|^5.0",
-                "spatie/image": "^3.6",
-                "spatie/pdf-to-text": "^1.52",
-                "spatie/phpunit-snapshot-assertions": "^5.0"
-            },
-            "type": "library",
-            "autoload": {
-                "psr-4": {
-                    "Spatie\\Browsershot\\": "src"
-                }
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Freek Van der Herten",
-                    "email": "freek@spatie.be",
-                    "homepage": "https://github.com/freekmurze",
-                    "role": "Developer"
-                }
-            ],
-            "description": "Convert a webpage to an image or pdf using headless Chrome",
-            "homepage": "https://github.com/spatie/browsershot",
-            "keywords": [
-                "chrome",
-                "convert",
-                "headless",
-                "image",
-                "pdf",
-                "puppeteer",
-                "screenshot",
-                "webpage"
-            ],
-            "support": {
-                "source": "https://github.com/spatie/browsershot/tree/5.5.2"
-            },
-            "funding": [
-                {
-                    "url": "https://github.com/spatie",
-                    "type": "github"
-                }
-            ],
-            "time": "2026-11-30T12:09:26+00:00",
-            "published-time": "2026-11-30T12:09:47+00:00"
         },
         {
             "name": "spatie/image",

@@ -6,6 +6,7 @@ use App\Models\Click;
 use App\Models\Job;
 use App\Models\Project;
 use App\Models\Technology;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Route;
 use Inertia\Testing\AssertableInertia;
 
@@ -104,7 +105,8 @@ it('redirects the login route to the admin panel', function () {
     $this->get(route('login'))->assertRedirect('admin/login');
 });
 
-it('records a click and serves the browsershot cv', function () {
+it('records a click and serves the cv pdf', function () {
+    Queue::fake();
     Job::factory()->has(Project::factory()->count(2))->create();
 
     $response = $this->get(route('cv'));
@@ -112,11 +114,9 @@ it('records a click and serves the browsershot cv', function () {
     $response->assertOk();
     $response->assertHeader('Content-Type', 'application/pdf');
 
-    expect(Click::count())->toBe(1);
-})->skip(
-    fn (): bool => ! env('BROWSERSHOT_TESTS'),
-    'Set BROWSERSHOT_TESTS=1 to run the Chrome-dependent CV test.'
-);
+    expect($response->getContent())->toStartWith('%PDF-')
+        ->and(Click::count())->toBe(1);
+});
 
 it('throttles repeated cv requests from the same address', function () {
     expect(Route::getRoutes()->getByName('cv')->gatherMiddleware())->toContain('throttle:pdf');

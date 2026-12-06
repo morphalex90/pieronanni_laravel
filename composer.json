@@ -19,9 +19,9 @@
         "laravel/wayfinder": "^0.1.14",
         "league/flysystem-aws-s3-v3": "^3.35",
         "matomo/device-detector": "^6.5",
+        "nforst/fagus": "^1.4",
         "resend/resend-laravel": "^1.7",
         "sentry/sentry-laravel": "^4.29",
-        "spatie/browsershot": "^5.4",
         "spatie/laravel-csp": "^3.30",
         "spatie/laravel-google-fonts": "^1.7"
     },
@@ -123,7 +123,8 @@
         "sort-packages": true,
         "allow-plugins": {
             "pestphp/pest-plugin": true,
-            "php-http/discovery": true
+            "php-http/discovery": true,
+            "nforst/fagus": true
         }
     },
     "minimum-stability": "stable",

@@ -4,66 +4,21 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Actions\PurgeCache;
+use App\Actions\RenderCv;
 use App\Models\Click;
-use App\Models\Job;
-use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Response as ResponseFactory;
-use Spatie\Browsershot\Browsershot;
 
 final class PDFController extends Controller
 {
-    /**
-     * The CV is rendered from a local file with its CSS inlined, so it needs no
-     * network access. Blocking every remote scheme stops content in the page
-     * from reaching internal services (SSRF) or exfiltrating data.
-     *
-     * @var list<string>
-     */
-    private const BLOCKED_URL_SCHEMES = ['http://', 'https://', 'ws://', 'wss://', 'ftp://'];
-
-    public function cv(Request $request): Response
+    public function cv(Request $request, RenderCv $renderCv): Response
     {
         Click::create([
             'user_agent' => $request->userAgent(),
         ]);
 
-        $html = view('pdf.cv-tailwind', ['jobs' => $this->jobsWithProjectsAndTechnologies()]);
-
-        $pdf = Browsershot::html($html->render())
-            ->disableJavascript()
-            ->blockUrls(self::BLOCKED_URL_SCHEMES)
-            // ->setOption('pdf.info.Author', 'Piero Nanni')
-            ->showBrowserHeaderAndFooter()
-            ->headerHtml(' ')
-            ->format('A4')
-            ->showBackground();
-        // ->footerHtml('<div style="text-align: center;"><span class="pageNumber">blabla</span> / <span class="date"></span></div>'); // https://github.com/spatie/browsershot/discussions/617
-
-        // Keep Chromium's sandbox unless the host genuinely cannot provide it
-        // (e.g. running as root in a container). Prefer fixing the host.
-        if (config('services.browsershot.no_sandbox')) {
-            $pdf->noSandbox();
-        }
-
-        return $this->pdfResponse($pdf->pdf());
-    }
-
-    /**
-     * @return Collection<int, Job>
-     */
-    private function jobsWithProjectsAndTechnologies(): Collection
-    {
-        return Cache::remember(
-            PurgeCache::key(PurgeCache::JOBS_WITH_PROJECTS_TECHNOLOGIES),
-            PurgeCache::TTL,
-            function () {
-                return Job::query()->with('projects.technologies')->orderBy('started_at', 'desc')->get();
-            }
-        );
+        return $this->pdfResponse($renderCv->pdf());
     }
 
     /**
