@@ -5,7 +5,7 @@ import { openCookiePreferences } from '@/lib/cookie-consent'
  * Spotify sets marketing cookies as soon as its player loads, so the iframe
  * is only rendered once the visitor has accepted marketing cookies.
  */
-export default function SpotifyEmbed({ src, height }: { src: string; height: number }) {
+export default function SpotifyEmbed({ src, height, title }: { src: string; height: number; title: string }) {
     const { consent } = useCookieConsent()
 
     if (!consent?.marketing) {
@@ -29,7 +29,7 @@ export default function SpotifyEmbed({ src, height }: { src: string; height: num
             allowFullScreen
             allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
             loading="lazy"
-            title="Spotify"
+            title={title}
         />
     )
 }

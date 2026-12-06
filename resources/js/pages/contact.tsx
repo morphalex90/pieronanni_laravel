@@ -21,6 +21,13 @@ const RECAPTCHA_ACTION = 'contact'
 const NAME_MAX_LENGTH = 255
 const EMAIL_MAX_LENGTH = 255
 const MESSAGE_MAX_LENGTH = 1000
+// Field names in visual order, mapped to their input ids, so focus lands on the topmost error.
+const FIELD_IDS: Record<string, string> = {
+    name: 'field_name',
+    email: 'field_email',
+    message: 'field_message',
+    privacy: 'privacy',
+}
 
 const motionVariants = {
     initial: { y: 10, opacity: 0 },
@@ -43,7 +50,8 @@ export default function Contact() {
     // The token is fetched asynchronously, which the <Form> submit event
     // cannot await, so the button drives the submission itself: validate the
     // fields natively, resolve a fresh token, then submit programmatically.
-    // `isSubmitting` covers the token round-trip, before Inertia's `processing` kicks in.
+    // `isSubmitting` covers the token round-trip and the request itself. The button
+    // uses aria-disabled rather than disabled, so it keeps keyboard focus meanwhile.
     const submitWithRecaptcha = useCallback(
         async (event: MouseEvent<HTMLButtonElement>) => {
             event.preventDefault()
@@ -70,6 +78,14 @@ export default function Contact() {
         },
         [executeRecaptcha, isSubmitting],
     )
+
+    const focusFirstInvalidField = useCallback((errors: Record<string, string>) => {
+        const firstInvalidField = Object.keys(FIELD_IDS).find((field) => errors[field])
+
+        if (firstInvalidField) {
+            document.getElementById(FIELD_IDS[firstInvalidField])?.focus()
+        }
+    }, [])
 
     return (
         <Layout className="contact">
@@ -107,6 +123,7 @@ export default function Contact() {
                         options={{ preserveScroll: true }}
                         transform={(data) => ({ ...data, recaptcha_token: recaptchaTokenRef.current })}
                         onSuccess={() => setMessageLength(0)}
+                        onError={focusFirstInvalidField}
                         onFinish={() => setIsSubmitting(false)}
                         className="form"
                     >
@@ -188,7 +205,7 @@ export default function Contact() {
                                         className="button"
                                         type="submit"
                                         onClick={submitWithRecaptcha}
-                                        disabled={processing || isSubmitting}
+                                        aria-disabled={processing || isSubmitting}
                                     >
                                         {processing || isSubmitting ? 'Sending…' : 'Send'}
                                     </button>
@@ -232,7 +249,7 @@ export default function Contact() {
                     transition={{ duration: ANIMATION_DURATION, delay: ANIMATION_DELAYS[1] }}
                 >
                     <p>While you wait for my reply, treat yourself to some good music from my personal playlist.</p>
-                    <SpotifyEmbed src={SPOTIFY_URL} height={SPOTIFY_IFRAME_HEIGHT} />
+                    <SpotifyEmbed src={SPOTIFY_URL} height={SPOTIFY_IFRAME_HEIGHT} title="Piero's personal Spotify playlist" />
                     <p>Looking forward to hearing from you, and have a wonderful {currentDay}!</p>
                 </m.aside>
             </div>

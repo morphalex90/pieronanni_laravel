@@ -26,7 +26,8 @@
 
             &::placeholder {
                 font-family: 'Fira Mono', monospace;
-                color: #b4b4b4;
+                // 7:1 against the white input background (WCAG AAA).
+                color: #595959;
             }
         }
 
