@@ -1,11 +1,11 @@
 import { Link } from '@inertiajs/react'
 import Markdown from 'react-markdown'
 import Icon from '@/components/icon'
+import ImageSlider from '@/components/image-slider'
 import { Meta, PERSON_ID, SELF_COMPANY_NAME } from '@/components/meta'
 import { NewTabNotice } from '@/components/new-tab-notice'
 import { Layout } from '@/layouts/layout'
 import { APP_URL } from '@/lib/config'
-import { showImagePlaceholder } from '@/lib/utils'
 import { home, projects } from '@/routes'
 import { show } from '@/routes/projects'
 import type { ProjectType } from '@/types'
@@ -123,15 +123,7 @@ export default function Project({
 
                     {project.media && project.media.length > 0 && (
                         <div className="project-page__images">
-                            {project.media.map((image, index) => (
-                                <img
-                                    key={image.id}
-                                    src={image.url}
-                                    alt={`${project.title} screenshot ${index + 1}`}
-                                    loading={index === 0 ? 'eager' : 'lazy'}
-                                    onError={showImagePlaceholder}
-                                />
-                            ))}
+                            <ImageSlider images={project.media} alt={project.title} />
                         </div>
                     )}
                 </div>

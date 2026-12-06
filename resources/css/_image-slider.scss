@@ -1,5 +1,9 @@
+@use 'mixins';
+
 .image-slider {
-    position: relative;
+    &__stage {
+        position: relative;
+    }
 
     &__viewport {
         overflow: hidden;
@@ -33,8 +37,9 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        width: 40px;
-        height: 40px;
+        // 44px meets the WCAG 2.5.5 (AAA) target size.
+        width: 44px;
+        height: 44px;
         padding: 0 0 4px 0;
         border: 0;
         border-radius: 50%;
@@ -50,6 +55,10 @@
             background-color: #e00080;
         }
 
+        &:focus-visible {
+            @include mixins.focus-ring;
+        }
+
         &--prev {
             left: 10px;
         }
@@ -57,5 +66,12 @@
         &--next {
             right: 10px;
         }
+    }
+
+    &__status {
+        margin: 10px 0 0;
+        font-size: 0.9rem;
+        text-align: center;
+        color: #ccc;
     }
 }

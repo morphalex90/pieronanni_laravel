@@ -74,10 +74,13 @@ beforeEach(function (): void {
 
     $job = Job::factory()->create();
 
-    Project::factory()
+    $project = Project::factory()
         ->for($job)
         ->hasAttached(Technology::factory()->state(['name' => 'Laravel']))
         ->create(['title' => 'Worcester Bosch', 'description' => str_repeat('word ', 60)]);
+
+    // More than one screenshot, so the project page is audited with its image slider controls.
+    attachScreenshots($project, 2);
 });
 
 it('meets WCAG AAA on desktop', function (string $path): void {
