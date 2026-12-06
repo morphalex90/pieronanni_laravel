@@ -8,11 +8,17 @@
     &__viewport {
         overflow: hidden;
         border-radius: 8px;
+        transition: height 0.4s ease;
+
+        @media (prefers-reduced-motion: reduce) {
+            transition: none;
+        }
     }
 
     &__track {
         display: flex;
-        align-items: center;
+        // Top-aligned so each slide keeps its own height, which the viewport then follows.
+        align-items: flex-start;
         transition: transform 0.4s ease;
 
         @media (prefers-reduced-motion: reduce) {

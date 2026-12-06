@@ -1,4 +1,4 @@
-import { useId, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { showImagePlaceholder } from '@/lib/utils'
 import type { ImageType } from '@/types'
 
@@ -6,23 +6,48 @@ import '../../css/_image-slider.scss'
 
 /**
  * Screenshot carousel following the WAI-ARIA APG pattern: no autoplay, labelled prev/next buttons that control the
- * slide track, and a polite live region so screen readers hear which slide is now showing.
+ * slide track, and a polite live region so screen readers hear which slide is now showing. The viewport takes the
+ * height of the current slide, so screenshots of different heights don't leave empty space under the shorter ones.
  */
 export default function ImageSlider({ images, alt }: { images: ImageType[]; alt: string }) {
     const [currentIndex, setCurrentIndex] = useState(0)
     const trackId = useId()
+    const slideRefs = useRef<(HTMLDivElement | null)[]>([])
+    const [viewportHeight, setViewportHeight] = useState<number>()
     const hasMultipleImages = images.length > 1
+
+    // Observed rather than measured once: lazy images only get their real height when they finish loading. Until then
+    // the slide is 0px tall, so the previous height is kept instead of collapsing the viewport.
+    useEffect(() => {
+        const slide = slideRefs.current[currentIndex]
+
+        if (!slide || !hasMultipleImages) {
+            return
+        }
+
+        const observer = new ResizeObserver(() => {
+            if (slide.offsetHeight > 0) {
+                setViewportHeight(slide.offsetHeight)
+            }
+        })
+        observer.observe(slide)
+
+        return () => observer.disconnect()
+    }, [currentIndex, hasMultipleImages])
 
     const goTo = (index: number) => setCurrentIndex((index + images.length) % images.length)
 
     return (
         <div className="image-slider" role="region" aria-roledescription="carousel" aria-label={`${alt} screenshots`}>
             <div className="image-slider__stage">
-                <div className="image-slider__viewport">
+                <div className="image-slider__viewport" style={{ height: viewportHeight }}>
                     <div id={trackId} className="image-slider__track" style={{ transform: `translateX(-${currentIndex * 100}%)` }}>
                         {images.map((image, index) => (
                             <div
                                 key={image.id}
+                                ref={(element) => {
+                                    slideRefs.current[index] = element
+                                }}
                                 className="image-slider__slide"
                                 role="group"
                                 aria-roledescription="slide"
