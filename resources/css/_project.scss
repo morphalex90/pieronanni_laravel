@@ -92,4 +92,39 @@
             height: auto;
         }
     }
+
+    &__pager {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 20px;
+        margin-top: 30px;
+        padding-top: 20px;
+        border-top: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    &__pager-link {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        max-width: 100%;
+
+        &.--next {
+            margin-left: auto;
+            text-align: right;
+        }
+
+        &:hover .project-page__pager-title {
+            text-decoration: underline;
+        }
+    }
+
+    &__pager-label {
+        font-size: 0.9rem;
+        color: #ccc;
+    }
+
+    &__pager-title {
+        font-weight: bold;
+    }
 }

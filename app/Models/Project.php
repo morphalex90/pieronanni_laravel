@@ -73,6 +73,36 @@ final class Project extends Model implements HasMedia
     }
 
     /**
+     * The project listed just before this one on the projects page (newest first), i.e. the next newer one.
+     */
+    public function previousProject(): ?self
+    {
+        return self::query()
+            ->select('title', 'slug')
+            ->where(fn ($query) => $query
+                ->where('published_at', '>', $this->published_at)
+                ->orWhere(fn ($query) => $query->where('published_at', $this->published_at)->where('id', '>', $this->id)))
+            ->orderBy('published_at')
+            ->orderBy('id')
+            ->first();
+    }
+
+    /**
+     * The project listed just after this one on the projects page (newest first), i.e. the next older one.
+     */
+    public function nextProject(): ?self
+    {
+        return self::query()
+            ->select('title', 'slug')
+            ->where(fn ($query) => $query
+                ->where('published_at', '<', $this->published_at)
+                ->orWhere(fn ($query) => $query->where('published_at', $this->published_at)->where('id', '<', $this->id)))
+            ->orderByDesc('published_at')
+            ->orderByDesc('id')
+            ->first();
+    }
+
+    /**
      * @return BelongsToMany<Technology, $this, ProjectTechnology>
      */
     public function technologies(): BelongsToMany

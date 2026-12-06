@@ -12,7 +12,19 @@ import type { ProjectType } from '@/types'
 
 import '../../css/_project.scss'
 
-export default function Project({ project, isIndexable }: { project: ProjectType; isIndexable: boolean }) {
+type ProjectLink = Pick<ProjectType, 'title' | 'slug'>
+
+export default function Project({
+    project,
+    isIndexable,
+    previousProject,
+    nextProject,
+}: {
+    project: ProjectType
+    isIndexable: boolean
+    previousProject: ProjectLink | null
+    nextProject: ProjectLink | null
+}) {
     const url = show(project).url
     const technologyNames = project.technologies.map((technology) => technology.name)
     const company = project.job?.company
@@ -123,6 +135,27 @@ export default function Project({ project, isIndexable }: { project: ProjectType
                         </div>
                     )}
                 </div>
+
+                {(previousProject || nextProject) && (
+                    <nav aria-label="More projects" className="project-page__pager">
+                        {previousProject && (
+                            <Link href={show(previousProject).url} rel="prev" className="project-page__pager-link --prev">
+                                <span className="project-page__pager-label">
+                                    <span aria-hidden="true">← </span>Previous project
+                                </span>
+                                <span className="project-page__pager-title">{previousProject.title}</span>
+                            </Link>
+                        )}
+                        {nextProject && (
+                            <Link href={show(nextProject).url} rel="next" className="project-page__pager-link --next">
+                                <span className="project-page__pager-label">
+                                    Next project<span aria-hidden="true"> →</span>
+                                </span>
+                                <span className="project-page__pager-title">{nextProject.title}</span>
+                            </Link>
+                        )}
+                    </nav>
+                )}
             </article>
         </Layout>
     )

@@ -82,6 +82,32 @@ it('marks a project page hidden from the CV as not indexable, even with a long d
         ->assertInertia(fn (AssertableInertia $page) => $page->where('isIndexable', false));
 });
 
+it('links a project page to the newer and older projects, in projects page order', function () {
+    $job = Job::factory()->create();
+    $oldest = Project::factory()->for($job)->create(['published_at' => '2020-01-01']);
+    $middle = Project::factory()->for($job)->create(['published_at' => '2022-01-01']);
+    $sameDayNewer = Project::factory()->for($job)->create(['published_at' => '2022-01-01']);
+    $newest = Project::factory()->for($job)->create(['published_at' => '2024-01-01']);
+
+    $this->get(route('projects.show', $middle))
+        ->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('previousProject.slug', $sameDayNewer->slug)
+            ->where('nextProject.slug', $oldest->slug)
+        );
+
+    $this->get(route('projects.show', $newest))
+        ->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('previousProject', null)
+            ->where('nextProject.slug', $sameDayNewer->slug)
+        );
+
+    $this->get(route('projects.show', $oldest))
+        ->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('previousProject.slug', $middle->slug)
+            ->where('nextProject', null)
+        );
+});
+
 it('returns 404 for an unknown project slug', function () {
     $this->get('/projects/does-not-exist')->assertNotFound();
 });

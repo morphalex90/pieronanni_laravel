@@ -48,6 +48,8 @@ final class PageController extends Controller
         return Inertia::render('project', [
             'project' => $project,
             'isIndexable' => $project->isIndexable(),
+            'previousProject' => $project->previousProject(),
+            'nextProject' => $project->nextProject(),
         ]);
     }
 
