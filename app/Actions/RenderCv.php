@@ -13,6 +13,11 @@ use Illuminate\Support\Facades\Storage;
 final class RenderCv
 {
     /**
+     * The company name of the freelance job, whose projects are listed as side projects.
+     */
+    private const string FREELANCE_COMPANY_NAME = 'Piero Nanni';
+
+    /**
      * Render the CV to PDF bytes with Fagus, a browserless HTML/CSS to PDF
      * engine. It never fetches remote URLs or runs scripts, so the page needs
      * no extra network sandboxing.
@@ -22,10 +27,18 @@ final class RenderCv
         return Fagus::html($this->html())->render()->bytes();
     }
 
-    private function html(): string
+    /**
+     * Render the CV HTML. The freelance job is pulled out of the employment
+     * timeline so its projects appear in their own "Selected Projects" section.
+     */
+    public function html(): string
     {
+        $jobs = $this->jobsWithProjectsAndTechnologies();
+        $freelanceJob = $jobs->first(fn (Job $job): bool => ($job->company['name'] ?? null) === self::FREELANCE_COMPANY_NAME);
+
         return view('pdf.cv-tailwind', [
-            'jobs' => $this->jobsWithProjectsAndTechnologies(),
+            'employmentJobs' => $jobs->reject(fn (Job $job): bool => $job->is($freelanceJob)),
+            'selectedProjects' => $freelanceJob?->projects->where('is_visible_in_cv', true) ?? collect(),
             'fontFaces' => $this->embeddedFontFaces(),
         ])->render();
     }
