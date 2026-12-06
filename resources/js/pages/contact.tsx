@@ -8,6 +8,7 @@ import SpotifyEmbed from '@/components/spotify-embed'
 import { useIsClient } from '@/hooks/use-is-client'
 import { useRecaptcha } from '@/hooks/use-recaptcha'
 import { Layout } from '@/layouts/layout'
+import { trackEvent } from '@/lib/analytics'
 import '../../css/_form.scss'
 import { contact, home, privacyPolicy } from '@/routes'
 import { store } from '@/routes/contact'
@@ -69,6 +70,7 @@ export default function Contact() {
                 recaptchaTokenRef.current = await executeRecaptcha()
             } catch {
                 setRecaptchaError('The captcha could not be loaded. Please refresh the page and try again.')
+                trackEvent('Contact Failed', { reason: 'recaptcha_load' })
                 setIsSubmitting(false)
 
                 return
@@ -81,6 +83,8 @@ export default function Contact() {
 
     const focusFirstInvalidField = useCallback((errors: Record<string, string>) => {
         const firstInvalidField = Object.keys(FIELD_IDS).find((field) => errors[field])
+
+        trackEvent('Contact Failed', { reason: errors.recaptcha_token ? 'recaptcha' : 'validation' })
 
         if (firstInvalidField) {
             document.getElementById(FIELD_IDS[firstInvalidField])?.focus()
@@ -121,7 +125,15 @@ export default function Contact() {
                         resetOnSuccess
                         options={{ preserveScroll: true }}
                         transform={(data) => ({ ...data, recaptcha_token: recaptchaTokenRef.current })}
-                        onSuccess={() => setMessageLength(0)}
+                        onSuccess={(page) => {
+                            setMessageLength(0)
+
+                            if ((page.props.flash as SharedData['flash'] | undefined)?.error) {
+                                trackEvent('Contact Failed', { reason: 'server' })
+                            } else {
+                                trackEvent('Contact Submitted')
+                            }
+                        }}
                         onError={focusFirstInvalidField}
                         onFinish={() => setIsSubmitting(false)}
                         className="form"

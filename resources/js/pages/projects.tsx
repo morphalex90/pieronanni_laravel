@@ -5,6 +5,7 @@ import { Meta } from '@/components/meta'
 import { NewTabNotice } from '@/components/new-tab-notice'
 import Project from '@/components/project'
 import { Layout } from '@/layouts/layout'
+import { trackEvent } from '@/lib/analytics'
 import { APP_URL } from '@/lib/config'
 import { home, projects } from '@/routes'
 import { show as showProject } from '@/routes/projects'
@@ -21,8 +22,8 @@ const ALL_TECHNOLOGIES = '*'
 const GROUP_PREVIEW_LIMIT = 8
 
 const GROUP_MODES = [
-    { value: 'company', label: 'Company' },
-    { value: 'year', label: 'Year' },
+    { value: 'company', label: 'By company' },
+    { value: 'year', label: 'By year' },
     { value: 'all', label: 'Newest first' },
 ] as const
 
@@ -149,8 +150,10 @@ export default function Projects({ technologies, allJobs }: { technologies: Tech
         })
     }
 
-    const toggleGroup = (key: string) =>
+    const toggleGroup = (key: string) => {
+        trackEvent('Project Group Change', { group: key, action: expandedGroups.includes(key) ? 'collapse' : 'expand' })
         setExpandedGroups((current) => (current.includes(key) ? current.filter((groupKey) => groupKey !== key) : [...current, key]))
+    }
 
     return (
         <Layout className="page-projects">
@@ -179,7 +182,10 @@ export default function Projects({ technologies, allJobs }: { technologies: Tech
                                     key={technology.key}
                                     type="button"
                                     className={'technologies__single' + (technologyKey === technology.key ? ' is-active' : '')}
-                                    onClick={() => updateFilters({ technologyKey: technology.key })}
+                                    onClick={() => {
+                                        trackEvent('Project Filter', { tech: technology.key })
+                                        updateFilters({ technologyKey: technology.key })
+                                    }}
                                     aria-pressed={technologyKey === technology.key}
                                 >
                                     {technology.key !== ALL_TECHNOLOGIES && (
@@ -197,25 +203,28 @@ export default function Projects({ technologies, allJobs }: { technologies: Tech
                     </div>
                 )}
 
-                <div className="projects-toolbar__row">
-                    <p className="projects-toolbar__summary" aria-live="polite">
-                        {resultSummary}
-                    </p>
-
-                    <div className="projects-toolbar__grouping" role="group" aria-label="Group projects by">
+                <label className="projects-toolbar__sort">
+                    <span className="projects-toolbar__sort-label">
+                        Sort<span className="sr-only"> projects</span>
+                    </span>
+                    <select
+                        value={groupMode}
+                        onChange={(event) => {
+                            trackEvent('Project Group Change', { group: event.target.value })
+                            updateFilters({ groupMode: event.target.value as GroupMode })
+                        }}
+                    >
                         {GROUP_MODES.map((mode) => (
-                            <button
-                                key={mode.value}
-                                type="button"
-                                className={groupMode === mode.value ? 'is-active' : ''}
-                                aria-pressed={groupMode === mode.value}
-                                onClick={() => updateFilters({ groupMode: mode.value })}
-                            >
+                            <option key={mode.value} value={mode.value}>
                                 {mode.label}
-                            </button>
+                            </option>
                         ))}
-                    </div>
-                </div>
+                    </select>
+                </label>
+
+                <p className="sr-only" aria-live="polite">
+                    {resultSummary}
+                </p>
             </div>
 
             {groups.map((group, groupIndex) => {

@@ -2,6 +2,7 @@ import { Link } from '@inertiajs/react'
 import { m } from 'framer-motion'
 import { Meta } from '@/components/meta'
 import { Layout } from '@/layouts/layout'
+import { trackEvent } from '@/lib/analytics'
 import { about, home, projects } from '@/routes'
 
 export default function Homepage() {
@@ -49,7 +50,12 @@ export default function Homepage() {
                     transition={{ duration: 0.3, delay: 0.2 }}
                     className="text-center"
                 >
-                    <Link href={about().url} className="button --hover-big" title="Explore more!">
+                    <Link
+                        href={about().url}
+                        className="button --hover-big"
+                        title="Explore more!"
+                        onClick={() => trackEvent('Hire CTA Click', { page: 'home', position: 'hero' })}
+                    >
                         Explore more!
                     </Link>
                 </m.div>

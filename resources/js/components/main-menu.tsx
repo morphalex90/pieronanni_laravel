@@ -1,5 +1,6 @@
 import github from '@/../img/github.svg'
 import '../../css/_main-menu.scss'
+import { trackEvent } from '@/lib/analytics'
 import { about, contact, cv, home, projects } from '@/routes'
 import NavLink from './nav-link'
 
@@ -9,7 +10,13 @@ export default function MainMenu({ className = '', position }: { className?: str
             <ul id={position === 'header' ? 'main-menu' : ''}>
                 {position === 'header' && (
                     <li className="has-icon">
-                        <a href="https://github.com/morphalex90" title="GitHub" target="_blank" rel="me noopener noreferrer">
+                        <a
+                            href="https://github.com/morphalex90"
+                            title="GitHub"
+                            target="_blank"
+                            rel="me noopener noreferrer"
+                            onClick={() => trackEvent('Social Click', { network: 'github', position })}
+                        >
                             <img src={github} alt="GitHub" title="GitHub" height={26} width={26} />
                         </a>
                     </li>
@@ -35,14 +42,20 @@ export default function MainMenu({ className = '', position }: { className?: str
                     </NavLink>
                 </li>
                 <li>
-                    <a href={cv().url} title="Piero Nanni - CV">
+                    <a href={cv().url} title="Piero Nanni - CV" onClick={() => trackEvent('CV Download', { position })}>
                         CV
                     </a>
                 </li>
 
                 {position === 'header' && (
                     <li className="has-icon">
-                        <a href="https://www.linkedin.com/in/piero-nanni-87407193" title="LinkedIn" target="_blank" rel="me noopener noreferrer">
+                        <a
+                            href="https://www.linkedin.com/in/piero-nanni-87407193"
+                            title="LinkedIn"
+                            target="_blank"
+                            rel="me noopener noreferrer"
+                            onClick={() => trackEvent('Social Click', { network: 'linkedin', position })}
+                        >
                             <svg aria-label="LinkedIn" enableBackground="new 0 0 48 48" id="Layer_1" version="1.1" viewBox="0 0 48 48">
                                 <circle cx="24" cy="24" fill="black" r="24" />
                                 <path

@@ -1,5 +1,15 @@
 @use 'mixins';
 
+// Keeps keyboard-focused cards clear of the fixed header and, on wider screens, the sticky toolbar beneath it
+// (WCAG 2.4.11 / 2.4.12).
+html:has(body.page-projects) {
+    scroll-padding-top: 90px;
+
+    @media only screen and (min-width: 768px) {
+        scroll-padding-top: 160px;
+    }
+}
+
 // `main` clips its overflow with `hidden`, which makes it a scroll container and stops the toolbar from sticking.
 .page-projects main {
     overflow: clip;
@@ -25,59 +35,68 @@
         z-index: 5;
     }
 
-    &__row {
+    display: flex;
+    align-items: center;
+    gap: 8px 16px;
+
+    .technologies {
+        flex: 1;
+        min-width: 0;
+    }
+
+    &__sort {
+        position: relative;
         display: flex;
-        flex-wrap: wrap;
+        flex: none;
         align-items: center;
-        justify-content: space-between;
-        gap: 8px 16px;
-        margin-top: 6px;
-        padding-top: 6px;
-        border-top: 1px solid rgba(255, 255, 255, 0.15);
-    }
+        gap: 8px;
 
-    &__summary {
-        margin: 0;
-        font-size: 13px;
-        color: #e6e6e6;
-    }
+        // Custom chevron: the native arrow is hidden by `appearance: none` so the control matches the pink pills.
+        &::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            right: 14px;
+            width: 7px;
+            height: 7px;
+            border-right: 2px solid #ff5cad;
+            border-bottom: 2px solid #ff5cad;
+            transform: translateY(-75%) rotate(45deg);
+            pointer-events: none;
+        }
 
-    &__grouping {
-        display: flex;
-        border: 1px solid #ff1493;
-        border-radius: 999px;
-        overflow: hidden;
-
-        button {
+        select {
             appearance: none;
-            border: none;
-            background: none;
+            background-color: #000;
+            border: 1px solid #ff1493;
+            border-radius: 999px;
             font: inherit;
             font-size: 13px;
             color: #fff;
             min-height: 44px;
-            padding: 0 14px;
+            padding: 0 36px 0 14px;
             cursor: pointer;
             transition: background-color 0.3s;
-
-            & + button {
-                border-left: 1px solid rgba(255, 20, 147, 0.5);
-            }
 
             &:hover {
                 background-color: rgba(255, 20, 147, 0.2);
             }
 
-            // Black on #ff5cad is 7.38:1 (WCAG AAA); white on brand #ff1493 would only reach 3.64:1.
-            &.is-active {
-                background-color: #ff5cad;
-                color: #000;
+            &:focus-visible {
+                @include mixins.focus-ring;
             }
 
-            &:focus-visible {
-                outline-offset: -4px;
+            // Set explicitly: some browsers draw the open list with system colours instead of inheriting the select's.
+            option {
+                background-color: #000;
+                color: #fff;
             }
         }
+    }
+
+    &__sort-label {
+        font-size: 13px;
+        color: #e6e6e6;
     }
 }
 

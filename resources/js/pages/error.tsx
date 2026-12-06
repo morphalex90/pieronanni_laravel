@@ -1,5 +1,7 @@
+import { useEffect } from 'react'
 import { Meta } from '@/components/meta'
 import { Layout } from '@/layouts/layout'
+import { trackEvent } from '@/lib/analytics'
 
 export default function ErrorPage({ status }: { status: number }) {
     const title = {
@@ -19,6 +21,10 @@ export default function ErrorPage({ status }: { status: number }) {
         404: 'Sorry, the page you are looking for could not be found.',
         403: 'Sorry, you are forbidden from accessing this page.',
     }[status]
+
+    useEffect(() => {
+        trackEvent(status === 404 ? '404' : 'Error Page', { path: window.location.pathname, status })
+    }, [status])
 
     return (
         <Layout className="error">

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import MainMenu from '@/components/main-menu'
+import { trackEvent } from '@/lib/analytics'
 import '../../css/_header.scss'
 
 export default function Header() {
@@ -16,7 +17,13 @@ export default function Header() {
                     <button
                         type="button"
                         className="header__burger__icon"
-                        onClick={() => setIsOpen(!isOpen)}
+                        onClick={() => {
+                            if (!isOpen) {
+                                trackEvent('Mobile Menu Open')
+                            }
+
+                            setIsOpen(!isOpen)
+                        }}
                         aria-label="Open Menu Mobile"
                         aria-expanded={isOpen ? 'true' : 'false'}
                         aria-controls="main-menu"

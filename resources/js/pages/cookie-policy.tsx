@@ -6,7 +6,7 @@ import { cookiePolicy, home, privacyPolicy } from '@/routes'
 
 import '../../css/_legal.scss'
 
-const LAST_UPDATED = '25 September 2026'
+const LAST_UPDATED = '6 December 2026'
 
 const COOKIES = [
     {
@@ -87,8 +87,9 @@ export default function CookiePolicy() {
                         </li>
                     </ul>
                     <p>
-                        There are no analytics or advertising tools of my own. Third-party cookies are controlled by Google and Spotify, not by me,
-                        and the names and lifetimes below may change when they update their services.
+                        Visitor statistics come from Plausible Analytics, which sets no cookies and needs no consent. There are no advertising tools.
+                        Third-party cookies are controlled by Google and Spotify, not by me, and the names and lifetimes below may change when they
+                        update their services.
                     </p>
 
                     <div className="legal__table" role="region" aria-label="Cookies used on this site" tabIndex={0}>

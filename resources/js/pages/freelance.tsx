@@ -1,6 +1,7 @@
 import { Link } from '@inertiajs/react'
 import { Meta, PERSON_ID } from '@/components/meta'
 import { Layout } from '@/layouts/layout'
+import { trackEvent } from '@/lib/analytics'
 import { APP_URL } from '@/lib/config'
 import { about, contact, freelance, home, projects } from '@/routes'
 import { show } from '@/routes/projects'
@@ -103,7 +104,11 @@ export default function Freelance() {
                 </p>
 
                 <p className="text-center">
-                    <Link href={contact().url} className="button">
+                    <Link
+                        href={contact().url}
+                        className="button"
+                        onClick={() => trackEvent('Hire CTA Click', { page: 'freelance', position: 'top' })}
+                    >
                         Tell me about your project
                     </Link>
                 </p>
@@ -153,7 +158,11 @@ export default function Freelance() {
                     <h2>Start a project</h2>
                     <p>Send me a short description of what you need, and when, and I&#39;ll get back to you.</p>
                     <p>
-                        <Link href={contact().url} className="button">
+                        <Link
+                            href={contact().url}
+                            className="button"
+                            onClick={() => trackEvent('Hire CTA Click', { page: 'freelance', position: 'bottom' })}
+                        >
                             Get in touch
                         </Link>
                     </p>
