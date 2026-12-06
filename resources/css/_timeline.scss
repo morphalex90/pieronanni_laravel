@@ -1,9 +1,9 @@
-@use 'about';
+@use 'mixins';
 
 .timeline {
     // Sits on the page, not on a card, so it needs its own backing to stay readable over the grid.
     > h2 {
-        @include about.about-backing;
+        @include mixins.glass-backing;
         display: inline-block;
         padding: 4px 10px;
         border-radius: 999px;
@@ -79,7 +79,7 @@
 
     // The dates sit beside the card, over the grid, so they get their own dark backing too.
     &__when {
-        @include about.about-backing;
+        @include mixins.glass-backing;
         display: flex;
         flex-wrap: wrap;
         align-items: baseline;
@@ -120,7 +120,7 @@
     }
 
     &__card {
-        @include about.about-card;
+        @include mixins.glass-card;
         padding: 16px 18px;
         line-height: 1.6;
 

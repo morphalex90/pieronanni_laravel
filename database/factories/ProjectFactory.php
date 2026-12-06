@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Database\Factories;
 
+use App\Models\Project;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -27,5 +28,15 @@ final class ProjectFactory extends Factory
             'description_cv' => fake()->words(25, true),
             'published_at' => fake()->dateTimeThisDecade(),
         ];
+    }
+
+    /**
+     * A project left out of the CV. ProjectObserver forces new projects into the CV, so the flag is cleared after creation.
+     */
+    public function hiddenFromCv(): static
+    {
+        return $this->afterCreating(function (Project $project): void {
+            $project->update(['is_visible_in_cv' => false]);
+        });
     }
 }

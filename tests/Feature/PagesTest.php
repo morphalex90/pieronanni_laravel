@@ -74,6 +74,14 @@ it('marks a project page with a thin description as not indexable', function () 
         ->assertInertia(fn (AssertableInertia $page) => $page->where('isIndexable', false));
 });
 
+it('marks a project page hidden from the CV as not indexable, even with a long description', function () {
+    Project::factory()->for(Job::factory())->hiddenFromCv()->create(['title' => 'SEO Tools', 'description' => str_repeat('word ', 60)]);
+
+    $this->get('/projects/seo-tools')
+        ->assertOk()
+        ->assertInertia(fn (AssertableInertia $page) => $page->where('isIndexable', false));
+});
+
 it('returns 404 for an unknown project slug', function () {
     $this->get('/projects/does-not-exist')->assertNotFound();
 });

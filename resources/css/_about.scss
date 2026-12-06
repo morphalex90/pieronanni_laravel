@@ -1,25 +1,11 @@
-// Text on this page scrolls over the fixed neon grid. 92% black keeps the worst case (brand pink glow behind)
-// dark enough for #ff5cad small text to stay above the 7:1 WCAG AAA ratio; 80% measured as low as 6.99:1.
-@mixin about-backing {
-    background-color: rgba(0, 0, 0, 0.92);
-    backdrop-filter: blur(6px);
-}
-
-@mixin about-card {
-    @include about-backing;
-    border: 1px solid #ff1493;
-    border-radius: 12px;
-    box-shadow: 0 0 24px rgba(255, 20, 147, 0.15);
-}
+@use 'mixins';
 
 .about main {
     overflow: clip;
 }
 
-// WCAG 2.4.13 Focus Appearance (AAA): a solid 2px ring in AAA pink instead of the thin browser default.
 .about main a:focus-visible {
-    outline: 2px solid #ff5cad;
-    outline-offset: 2px;
+    @include mixins.focus-ring;
     border-radius: 2px;
 }
 
@@ -54,7 +40,7 @@
     }
 
     &__profile {
-        @include about-card;
+        @include mixins.glass-card;
         padding: 20px;
 
         h2 {

@@ -2,6 +2,7 @@ import { Link } from '@inertiajs/react'
 import Markdown from 'react-markdown'
 import Icon from '@/components/icon'
 import { Meta, PERSON_ID } from '@/components/meta'
+import { NewTabNotice } from '@/components/new-tab-notice'
 import { Layout } from '@/layouts/layout'
 import { APP_URL } from '@/lib/config'
 import { showImagePlaceholder } from '@/lib/utils'
@@ -52,7 +53,12 @@ export default function Project({ project, isIndexable }: { project: ProjectType
 
             <article className="project-page">
                 <nav aria-label="Breadcrumb" className="project-page__breadcrumb">
-                    <Link href={projects().url}>Projects</Link> / <span aria-current="page">{project.title}</span>
+                    <ol>
+                        <li>
+                            <Link href={projects().url}>Projects</Link>
+                        </li>
+                        <li aria-current="page">{project.title}</li>
+                    </ol>
                 </nav>
 
                 <h1>{project.title}</h1>
@@ -66,7 +72,9 @@ export default function Project({ project, isIndexable }: { project: ProjectType
                     <ul className="project-page__tech" aria-label="Technologies">
                         {project.technologies.map((technology) => (
                             <li key={technology.id}>
-                                <Icon technology={technology.key} />
+                                <span aria-hidden="true">
+                                    <Icon technology={technology.key} />
+                                </span>
                                 <span>{technology.name}</span>
                             </li>
                         ))}
@@ -81,11 +89,13 @@ export default function Project({ project, isIndexable }: { project: ProjectType
                             {project.url && (
                                 <a href={project.url} className="button" target="_blank" rel="noreferrer">
                                     Visit site
+                                    <NewTabNotice />
                                 </a>
                             )}
                             {project.github && (
                                 <a href={project.github} className="button" target="_blank" rel="noreferrer">
                                     GitHub
+                                    <NewTabNotice />
                                 </a>
                             )}
                         </div>

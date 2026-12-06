@@ -5,9 +5,10 @@ declare(strict_types=1);
 use App\Models\Job;
 use App\Models\Project;
 
-it('lists the static pages and only projects with enough content to index', function () {
+it('lists the static pages and only projects in the CV with enough content to index', function () {
     Project::factory()->for(Job::factory())->create(['title' => 'Stephenson Harwood', 'description' => str_repeat('word ', 60)]);
     Project::factory()->for(Job::factory())->create(['title' => 'Kobra PDF', 'description' => 'PDF service']);
+    Project::factory()->for(Job::factory())->hiddenFromCv()->create(['title' => 'SEO Tools', 'description' => str_repeat('word ', 60)]);
 
     $response = $this->get('/sitemap.xml');
 

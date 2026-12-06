@@ -24,6 +24,7 @@ final class Project extends Model implements HasMedia
     /**
      * Descriptions shorter than this are too thin to be worth indexing as a
      * standalone page, so those project pages are noindexed and left out of the sitemap.
+     * Projects hidden from the CV are never indexed, whatever their length.
      */
     public const MIN_INDEXABLE_WORDS = 50;
 
@@ -62,11 +63,13 @@ final class Project extends Model implements HasMedia
     }
 
     /**
-     * Whether the description carries enough content for the project page to be indexed.
+     * Whether the project page should be indexed: the project is shown in the CV and its
+     * description carries enough content to stand on its own.
      */
     public function isIndexable(): bool
     {
-        return str_word_count(strip_tags((string) $this->description)) >= self::MIN_INDEXABLE_WORDS;
+        return $this->is_visible_in_cv
+            && str_word_count(strip_tags((string) $this->description)) >= self::MIN_INDEXABLE_WORDS;
     }
 
     /**

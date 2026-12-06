@@ -3,7 +3,9 @@ import { m } from 'framer-motion'
 import { useMemo } from 'react'
 import Markdown from 'react-markdown'
 import { Meta } from '@/components/meta'
+import { NewTabNotice } from '@/components/new-tab-notice'
 import { Layout } from '@/layouts/layout'
+import '../../css/_about.scss'
 import '../../css/_timeline.scss'
 import { about, contact, home, projects as projectsPage } from '@/routes'
 import { show as showProject } from '@/routes/projects'
@@ -54,11 +56,6 @@ const formatDuration = (totalMonths: number, spelledOut = false): string => {
 
     return parts.join(' ')
 }
-
-/**
- * Announces that a link opens a new tab (WCAG 3.2.5) and keeps its name distinct from same-text internal links.
- */
-const NewTabNotice = () => <span className="sr-only"> (opens in a new tab)</span>
 
 const uniqueTechnologies = (job: JobType): TechnologyType[] => {
     const technologies = new Map<number, TechnologyType>()

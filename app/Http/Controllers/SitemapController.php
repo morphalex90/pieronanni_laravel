@@ -24,7 +24,7 @@ final class SitemapController extends Controller
 
         $projectUrls = Project::query()
             ->orderByDesc('published_at')
-            ->get(['id', 'slug', 'description'])
+            ->get(['id', 'slug', 'description', 'is_visible_in_cv'])
             ->filter(fn (Project $project): bool => $project->isIndexable())
             ->map(fn (Project $project): string => route('projects.show', $project));
 
