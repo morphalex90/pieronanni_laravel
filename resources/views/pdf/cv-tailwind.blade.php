@@ -1,9 +1,16 @@
+@php
+    $skillGroups = [
+        'Languages & Markup' => ['PHP', 'JavaScript', 'TypeScript', 'SQL', 'CSS3 / Sass', 'BEM'],
+        'Frameworks & Libraries' => ['Laravel', 'Next.js', 'React', 'Inertia.js', 'Bootstrap', 'jQuery'],
+        'CMS & Platforms' => ['WordPress Gutenberg Blocks', 'Drupal', 'Magento'],
+        'Tools & DevOps' => ['Git', 'Linux / Shell', 'AWS (S3)', 'CI/CD', 'REST APIs', 'Docker', 'Testing (Pest)'],
+    ];
+@endphp
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     {{-- Inlined so the renderer needs no network access (all http(s) requests are blocked). --}}
     <style>{!! Illuminate\Support\Facades\Vite::content('resources/css/app.css') !!}</style>
@@ -12,293 +19,160 @@
     <style>{!! $fontFaces ?? '' !!}</style>
 
     <style>
-        :root {
-            --accent: #1A5276;
-            --accent-light: #AED6F1;
-            --accent-bg: #EAF2F8;
-            --mid-gray: #555555;
-            --dark: #1C1C1C;
-        }
-
-        * {
-            box-sizing: border-box;
+        @page {
+            size: A4;
+            margin: 0;
         }
 
         body {
             font-family: 'Lato', sans-serif;
-            background: #f0f4f8;
-            color: var(--dark);
+            color: #1C1C1C;
+            font-size: 12.5px;
+            line-height: 1.45;
         }
 
         h1 {
             font-family: 'Playfair Display', serif;
         }
 
-        @page {
-            size: A4;
-            margin: 0;
+        .section-title {
+            color: #1A5276;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.02em;
+            padding-bottom: 4px;
+            border-bottom: 2px solid #AED6F1;
+            margin-bottom: 10px;
         }
 
-        @media print {
-            body {
-                background: white;
-            }
-
-            .no-print {
-                display: none;
-            }
-
-            .page {
-                box-shadow: none;
-                margin: 0;
-                border-radius: 0;
-            }
+        .job-bullets ul {
+            list-style: disc;
+            list-style-position: outside;
+            padding-left: 14px;
         }
 
-        .section-title::after {
-            content: '';
-            display: block;
-            height: 2px;
-            background: var(--accent-light);
-            margin-top: 6px;
-            width: 100%;
+        .job-bullets li {
+            font-size: 12.5px;
+            font-weight: 400;
+            margin-top: 2px;
         }
 
-        .skill-chip {
-            transition: background 0.2s, color 0.2s, transform 0.15s;
-        }
-
-        .skill-chip:hover {
-            background: var(--accent);
-            color: white;
-            transform: translateY(-1px);
-        }
-
-        .project-item {
-            border-left: 3px solid var(--accent-light);
-            transition: border-color 0.2s;
-        }
-
-        .project-item:hover {
-            border-left-color: var(--accent);
-        }
-
-        .tech-icon {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 16px;
-            height: 16px;
-            flex-shrink: 0;
-        }
-
-        .tech-icon img {
-            width: 13px;
-            height: 13px;
-            object-fit: contain;
-            opacity: 0.65;
+        .keep-together {
+            break-inside: avoid;
         }
     </style>
 </head>
 
-<body class="p-0">
-    <div class="page max-w-[900px] mx-auto bg-white shadow-2xl rounded-sm overflow-hidden">
+<body>
+    <div class="mx-auto w-[210mm] bg-white">
 
-        <header
-            class="bg-[#1A5276] flex flex-col sm:flex-row justify-between items-start sm:items-center px-8 py-6 gap-6">
+        <header class="flex items-end justify-between gap-6 bg-[#1A5276] px-[12mm] py-[7mm]">
             <div>
-                <h1 class="text-5xl text-white tracking-tight leading-tight">Piero Nanni</h1>
-                <p class="mt-2 text-[#BFD9F0] text-base tracking-wide">Full-Stack Developer · PHP (Laravel) &
-                    React / Next.js</p>
+                <h1 class="text-[40px] leading-none tracking-tight text-white">Piero Nanni</h1>
+                <p class="mt-2 text-[15px] text-[#BFD9F0]">Full-Stack Developer · PHP (Laravel) &amp; React / Next.js</p>
             </div>
-            <div class="text-right text-sm text-white/90 space-y-1.5 shrink-0">
-                <div><span>London, UK</span></div>
-                <div><a href="https://pieronanni.me" target="_blank" class="hover:underline">pieronanni.me</a></div>
-                <div><span>+44 7724 146851</span></div>
-                <div><a href="mailto:piero.nanni@gmail.com" class="hover:underline">piero.nanni@gmail.com</a></div>
-                <div><a href="https://github.com/morphalex90" target="_blank"
-                        class="hover:underline">github.com/morphalex90</a></div>
+            <div class="shrink-0 space-y-0.5 text-right text-[11.5px] text-white/90">
+                <p>London, UK · +44 7724 146851</p>
+                <p><a href="mailto:piero.nanni@gmail.com">piero.nanni@gmail.com</a></p>
+                <p><a href="https://pieronanni.me">pieronanni.me</a> · <a href="https://github.com/morphalex90">github.com/morphalex90</a></p>
             </div>
         </header>
 
-        <main class="px-10 py-8 space-y-8">
+        <main class="space-y-6 px-[12mm] py-[8mm]">
 
             <section>
-                <h2 class="section-title text-[#1A5276] text-xs font-bold uppercase tracking-[0.15em]">Professional
-                    Summary</h2>
-                <p class="mt-3 text-sm text-[#1C1C1C] leading-relaxed">
+                <h2 class="section-title">Profile</h2>
+                <p>
                     Full-stack developer with 10 years of experience building and optimising web applications,
-                    specialising in Laravel, React, and modern web application architecture.
-                    Comfortable owning projects end-to-end, from API design to front-end implementation and DevOps
-                    deployment.<br />
-                    Tech stack: Laravel, PHP, React, Next.js, TypeScript, REST APIs, Docker, WordPress, Drupal
+                    specialising in Laravel, React and modern web architecture. Comfortable owning projects
+                    end-to-end, from API design to front-end implementation and DevOps deployment.
                 </p>
             </section>
 
             <section>
-                <h2 class="section-title text-[#1A5276] text-xs font-bold uppercase tracking-[0.15em]">Work Experience
-                </h2>
-                <div class="mt-4 space-y-7">
-
-                    @foreach ($jobs as $job)
-                        <div>
-                            <div class="flex flex-wrap justify-between items-baseline gap-1">
-                                <div class="flex items-baseline gap-2 flex-wrap">
-                                    <span class="font-bold text-base text-[#1C1C1C]">{{ $job->title }}</span>
-                                    <span class="text-[#cccccc] text-sm">|</span>
-                                    <span class="font-bold text-sm text-[#1A5276]"><a href="{{ $job->company['url'] }}"
-                                            target="_blank">{{ $job->company['name'] }}</a></span>
-                                </div>
-                                <span
-                                    class="text-xs text-[#555555] italic">{{ Carbon\Carbon::parse($job->started_at)->format('F Y') }}
-                                    @if ($job->ended_at)
-                                        - {{ Carbon\Carbon::parse($job->ended_at)->format('F Y') }} ({{ $job->duration }})
-                                    @else
-                                        - Present
-                                    @endif
-                                </span>
-                            </div>
-                            <div class="text-xs text-[#888888] mt-0.5 mb-2">{{ $job->location }}</div>
-                            {!! parseMarkdownWithClasses($job->description_cv) !!}
-                            <div class="mt-3">
-                                <p class="text-xs font-bold text-[#555555] uppercase tracking-wider mb-2">Key Projects</p>
-                                <div class="space-y-1.5">
-                                    @foreach ($job->projects as $project)
-                                        @if($project->is_visible_in_cv)
-                                            <div class="project-item pl-3 py-0.5 flex items-start gap-2">
-                                                <div class="flex items-center gap-1 mt-0.5 shrink-0">
-                                                    {{-- @if (count($project->technologies) > 0)
-                                                    @foreach ($project->technologies as $tech)
-                                                    <span class="tech-icon"><img
-                                                            src="https://cdn.simpleicons.org/{{ $tech->key }}/1A5276"
-                                                            alt="{{ $tech->name }}" title="{{ $tech->name }}" /></span>
-                                                    @endforeach
-                                                    @endif --}}
-                                                </div>
-                                                <div>
-                                                    <span class="text-sm font-bold text-[#1A5276]">
-                                                        <a href="{{ $project->url }}" target="_blank">{{ $project->title }}</a>
-                                                    </span>
-                                                    <span class="text-sm text-[#555555]"> -
-                                                        {{ $project->description_cv }}</span>
-                                                </div>
-                                            </div>
-                                        @endif
-                                    @endforeach
-
-                                </div>
-                            </div>
+                <h2 class="section-title">Skills</h2>
+                <dl class="space-y-1 text-[12px]">
+                    @foreach ($skillGroups as $groupName => $skills)
+                        <div class="flex gap-3">
+                            <dt class="w-[42mm] shrink-0 font-bold text-[#555555]">{{ $groupName }}</dt>
+                            <dd>{{ implode(' · ', $skills) }}</dd>
                         </div>
+                    @endforeach
+                </dl>
+            </section>
+
+            <section>
+                <h2 class="section-title">Experience</h2>
+                <div class="space-y-5">
+                    @foreach ($employmentJobs as $job)
+                        <article>
+                            <div class="keep-together flex items-baseline justify-between gap-2">
+                                <p class="text-[14px]">
+                                    <span class="font-bold">{{ mb_trim($job->title) }}</span>
+                                    <span class="text-[#cccccc]"> | </span>
+                                    <a href="{{ $job->company['url'] }}" class="font-bold text-[#1A5276]">{{ $job->company['name'] }}</a>
+                                    <span class="text-[12px] text-[#888888]"> · {{ $job->location }}</span>
+                                </p>
+                                <p class="shrink-0 text-[11px] text-[#555555]">
+                                    {{ Carbon\Carbon::parse($job->started_at)->format('M Y') }} –
+                                    {{ $job->ended_at ? Carbon\Carbon::parse($job->ended_at)->format('M Y') : 'Present' }}
+                                </p>
+                            </div>
+
+                            <div class="job-bullets mt-1.5">
+                                {!! parseMarkdownWithClasses($job->description_cv) !!}
+                            </div>
+
+                            @php($cvProjects = $job->projects->where('is_visible_in_cv', true))
+                            @if ($cvProjects->isNotEmpty())
+                                <div class="mt-2 border-l-2 border-[#AED6F1] pl-2.5">
+                                    <p class="text-[10.5px] font-bold uppercase text-[#555555]">Key projects</p>
+                                    <ul class="mt-0.5 space-y-0.5 text-[12px]">
+                                        @foreach ($cvProjects as $project)
+                                            <li>
+                                                <a href="{{ $project->url }}" class="font-bold text-[#1A5276]">{{ $project->title }}</a>
+                                                <span class="text-[#555555]"> – {{ $project->description_cv }}</span>
+                                            </li>
+                                        @endforeach
+                                    </ul>
+                                </div>
+                            @endif
+                        </article>
                     @endforeach
                 </div>
             </section>
 
-            <section>
-                <h2 class="section-title text-[#1A5276] text-xs font-bold uppercase tracking-[0.15em]">Technical Skills
-                </h2>
-                <div class="mt-4 space-y-4">
-                    <div>
-                        <p class="text-xs font-bold text-[#555555] uppercase tracking-wider mb-2">Languages &amp; Markup
-                        </p>
-                        <div class="flex flex-wrap gap-2">
-                            <span
-                                class="skill-chip bg-[#EAF2F8] text-[#1A5276] text-xs font-semibold px-3 py-1.5 rounded">PHP</span>
-                            <span
-                                class="skill-chip bg-[#EAF2F8] text-[#1A5276] text-xs font-semibold px-3 py-1.5 rounded">JavaScript</span>
-                            <span
-                                class="skill-chip bg-[#EAF2F8] text-[#1A5276] text-xs font-semibold px-3 py-1.5 rounded">TypeScript</span>
-                            <span
-                                class="skill-chip bg-[#EAF2F8] text-[#1A5276] text-xs font-semibold px-3 py-1.5 rounded">SQL</span>
-                            <span
-                                class="skill-chip bg-[#EAF2F8] text-[#1A5276] text-xs font-semibold px-3 py-1.5 rounded">CSS3
-                                / Sass</span>
-                            <span
-                                class="skill-chip bg-[#EAF2F8] text-[#1A5276] text-xs font-semibold px-3 py-1.5 rounded">BEM</span>
-                        </div>
+            @if ($selectedProjects->isNotEmpty())
+                <section>
+                    <h2 class="section-title">Selected Projects</h2>
+                    <div class="grid grid-cols-2 gap-x-6 gap-y-2 text-[12px]">
+                        @foreach ($selectedProjects as $project)
+                            <div class="keep-together">
+                                <a href="{{ $project->url }}" class="font-bold text-[#1A5276]">{{ $project->title }}</a>
+                                <p class="text-[#555555]">{{ $project->description_cv }}</p>
+                            </div>
+                        @endforeach
                     </div>
-                    <div>
-                        <p class="text-xs font-bold text-[#555555] uppercase tracking-wider mb-2">Frameworks &amp;
-                            Libraries</p>
-                        <div class="flex flex-wrap gap-2">
-                            <span
-                                class="skill-chip bg-[#EAF2F8] text-[#1A5276] text-xs font-semibold px-3 py-1.5 rounded">Laravel</span>
-                            <span
-                                class="skill-chip bg-[#EAF2F8] text-[#1A5276] text-xs font-semibold px-3 py-1.5 rounded">Next.js</span>
-                            <span
-                                class="skill-chip bg-[#EAF2F8] text-[#1A5276] text-xs font-semibold px-3 py-1.5 rounded">React</span>
-                            <span
-                                class="skill-chip bg-[#EAF2F8] text-[#1A5276] text-xs font-semibold px-3 py-1.5 rounded">Inertia.js</span>
-                            <span
-                                class="skill-chip bg-[#EAF2F8] text-[#1A5276] text-xs font-semibold px-3 py-1.5 rounded">Bootstrap</span>
-                            <span
-                                class="skill-chip bg-[#EAF2F8] text-[#1A5276] text-xs font-semibold px-3 py-1.5 rounded">jQuery</span>
-                        </div>
-                    </div>
-                    <div>
-                        <p class="text-xs font-bold text-[#555555] uppercase tracking-wider mb-2">CMS &amp; Platforms
-                        </p>
-                        <div class="flex flex-wrap gap-2">
-                            <span
-                                class="skill-chip bg-[#EAF2F8] text-[#1A5276] text-xs font-semibold px-3 py-1.5 rounded">WordPress
-                                Gutenberg Blocks</span>
-                            <span
-                                class="skill-chip bg-[#EAF2F8] text-[#1A5276] text-xs font-semibold px-3 py-1.5 rounded">Drupal</span>
-                            <span
-                                class="skill-chip bg-[#EAF2F8] text-[#1A5276] text-xs font-semibold px-3 py-1.5 rounded">Magento</span>
-                        </div>
-                    </div>
-                    <div>
-                        <p class="text-xs font-bold text-[#555555] uppercase tracking-wider mb-2">Tools &amp; DevOps</p>
-                        <div class="flex flex-wrap gap-2">
-                            <span
-                                class="skill-chip bg-[#EAF2F8] text-[#1A5276] text-xs font-semibold px-3 py-1.5 rounded">Git</span>
-                            <span
-                                class="skill-chip bg-[#EAF2F8] text-[#1A5276] text-xs font-semibold px-3 py-1.5 rounded">Linux
-                                / Shell</span>
-                            <span
-                                class="skill-chip bg-[#EAF2F8] text-[#1A5276] text-xs font-semibold px-3 py-1.5 rounded">AWS
-                                (S3)</span>
-                            <span
-                                class="skill-chip bg-[#EAF2F8] text-[#1A5276] text-xs font-semibold px-3 py-1.5 rounded">CI/CD</span>
-                            <span
-                                class="skill-chip bg-[#EAF2F8] text-[#1A5276] text-xs font-semibold px-3 py-1.5 rounded">REST
-                                APIs</span>
-                            <span
-                                class="skill-chip bg-[#EAF2F8] text-[#1A5276] text-xs font-semibold px-3 py-1.5 rounded">Docker</span>
-                            <span
-                                class="skill-chip bg-[#EAF2F8] text-[#1A5276] text-xs font-semibold px-3 py-1.5 rounded">Testing
-                                (Pest)</span>
-                        </div>
-                    </div>
-                </div>
-            </section>
+                </section>
+            @endif
 
-            <section>
-                <h2 class="section-title text-[#1A5276] text-xs font-bold uppercase tracking-[0.15em]">Education &amp;
-                    Training</h2>
-                <div class="mt-3 space-y-2">
-                    <div class="flex justify-between items-baseline">
-                        <div><span class="text-sm font-bold text-[#1C1C1C]">Web Analytics</span><span
-                                class="text-sm text-[#555555]"> · Mb Web, Milan, Italy</span></div>
-                        <span class="text-xs text-[#555555] italic">2018</span>
-                    </div>
-                    <div class="flex justify-between items-baseline">
-                        <div><span class="text-sm font-bold text-[#1C1C1C]">HTML / CSS Course</span><span
-                                class="text-sm text-[#555555]"> · CdS Bologna, Bologna, Italy</span></div>
-                        <span class="text-xs text-[#555555] italic">2014</span>
-                    </div>
-                </div>
-            </section>
-
-            <section>
-                <h2 class="section-title text-[#1A5276] text-xs font-bold uppercase tracking-[0.15em]">Languages</h2>
-                <div class="mt-3 flex gap-8 text-sm">
-                    <div><span class="font-bold text-[#1C1C1C]">Italian</span><span class="text-[#555555]">:
-                            Native</span></div>
-                    <div><span class="font-bold text-[#1C1C1C]">English</span><span class="text-[#555555]">:
-                            Fluent</span></div>
-                </div>
-            </section>
+            <div class="keep-together flex gap-10">
+                <section class="flex-1">
+                    <h2 class="section-title">Education</h2>
+                    <ul class="space-y-1 text-[12px]">
+                        <li><span class="font-bold">Web Analytics</span><span class="text-[#555555]"> · Mb Web, Milan · 2018</span></li>
+                        <li><span class="font-bold">HTML / CSS Course</span><span class="text-[#555555]"> · CdS Bologna · 2014</span></li>
+                    </ul>
+                </section>
+                <section class="w-[60mm]">
+                    <h2 class="section-title">Languages</h2>
+                    <ul class="space-y-1 text-[12px]">
+                        <li><span class="font-bold">Italian</span> · Native</li>
+                        <li><span class="font-bold">English</span> · Fluent</li>
+                    </ul>
+                </section>
+            </div>
         </main>
     </div>
 </body>

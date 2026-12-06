@@ -1,0 +1,44 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Actions\RenderCv;
+use App\Models\Job;
+use App\Models\Project;
+
+it('lists freelance projects under selected projects instead of the experience timeline', function (): void {
+    $freelanceJob = Job::factory()->create([
+        'title' => 'Freelance Web Developer',
+        'company' => ['name' => 'Piero Nanni', 'url' => 'https://pieronanni.me'],
+    ]);
+    Project::factory()->for($freelanceJob)->create(['title' => 'OctoURL']);
+    Project::factory()->for(Job::factory()->create(['title' => 'Backend Developer']))->create(['title' => 'Worcester Bosch']);
+
+    $html = app(RenderCv::class)->html();
+
+    expect($html)->not->toContain('Freelance Web Developer')
+        ->and(mb_strpos($html, 'Worcester Bosch'))->toBeLessThan(mb_strpos($html, 'Selected Projects'))
+        ->and(mb_strpos($html, 'OctoURL'))->toBeGreaterThan(mb_strpos($html, 'Selected Projects'));
+});
+
+it('leaves out projects hidden from the cv', function (): void {
+    $freelanceJob = Job::factory()->create(['company' => ['name' => 'Piero Nanni', 'url' => 'https://pieronanni.me']]);
+    Project::factory()->for($freelanceJob)->create(['title' => 'OctoURL']);
+    Project::factory()->for($freelanceJob)->hiddenFromCv()->create(['title' => 'KrakaTech']);
+    Project::factory()->for(Job::factory())->hiddenFromCv()->create(['title' => 'Centro Carrelli']);
+
+    $html = app(RenderCv::class)->html();
+
+    expect($html)->toContain('OctoURL')
+        ->not->toContain('KrakaTech')
+        ->not->toContain('Centro Carrelli');
+});
+
+it('omits the selected projects section when there is no freelance job', function (): void {
+    Project::factory()->for(Job::factory()->create(['title' => 'Backend Developer']))->create(['title' => 'Worcester Bosch']);
+
+    $html = app(RenderCv::class)->html();
+
+    expect($html)->toContain('Backend Developer')
+        ->not->toContain('Selected Projects');
+});
