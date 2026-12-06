@@ -8,6 +8,8 @@
     {{-- Inlined so the renderer needs no network access (all http(s) requests are blocked). --}}
     <style>{!! Illuminate\Support\Facades\Vite::content('resources/css/app.css') !!}</style>
     <title>CV Piero Nanni</title>
+    {{-- Lato and Playfair Display, embedded as data URIs by App\Actions\RenderCv. --}}
+    <style>{!! $fontFaces ?? '' !!}</style>
 
     <style>
         :root {
@@ -30,6 +32,11 @@
 
         h1 {
             font-family: 'Playfair Display', serif;
+        }
+
+        @page {
+            size: A4;
+            margin: 0;
         }
 
         @media print {
@@ -101,10 +108,10 @@
             class="bg-[#1A5276] flex flex-col sm:flex-row justify-between items-start sm:items-center px-8 py-6 gap-6">
             <div>
                 <h1 class="text-5xl text-white tracking-tight leading-tight">Piero Nanni</h1>
-                <p class="mt-2 text-[#BFD9F0] text-base font-light tracking-wide">Full-Stack Developer · PHP (Laravel) &
+                <p class="mt-2 text-[#BFD9F0] text-base tracking-wide">Full-Stack Developer · PHP (Laravel) &
                     React / Next.js</p>
             </div>
-            <div class="text-right text-sm text-white/90 font-light space-y-1.5 shrink-0">
+            <div class="text-right text-sm text-white/90 space-y-1.5 shrink-0">
                 <div><span>London, UK</span></div>
                 <div><a href="https://pieronanni.me" target="_blank" class="hover:underline">pieronanni.me</a></div>
                 <div><span>+44 7724 146851</span></div>
@@ -119,7 +126,7 @@
             <section>
                 <h2 class="section-title text-[#1A5276] text-xs font-bold uppercase tracking-[0.15em]">Professional
                     Summary</h2>
-                <p class="mt-3 text-sm text-[#1C1C1C] leading-relaxed font-light">
+                <p class="mt-3 text-sm text-[#1C1C1C] leading-relaxed">
                     Full-stack developer with 10 years of experience building and optimising web applications,
                     specialising in Laravel, React, and modern web application architecture.
                     Comfortable owning projects end-to-end, from API design to front-end implementation and DevOps
@@ -172,7 +179,7 @@
                                                     <span class="text-sm font-bold text-[#1A5276]">
                                                         <a href="{{ $project->url }}" target="_blank">{{ $project->title }}</a>
                                                     </span>
-                                                    <span class="text-sm text-[#555555] font-light"> -
+                                                    <span class="text-sm text-[#555555]"> -
                                                         {{ $project->description_cv }}</span>
                                                 </div>
                                             </div>
@@ -272,12 +279,12 @@
                 <div class="mt-3 space-y-2">
                     <div class="flex justify-between items-baseline">
                         <div><span class="text-sm font-bold text-[#1C1C1C]">Web Analytics</span><span
-                                class="text-sm text-[#555555] font-light"> · Mb Web, Milan, Italy</span></div>
+                                class="text-sm text-[#555555]"> · Mb Web, Milan, Italy</span></div>
                         <span class="text-xs text-[#555555] italic">2018</span>
                     </div>
                     <div class="flex justify-between items-baseline">
                         <div><span class="text-sm font-bold text-[#1C1C1C]">HTML / CSS Course</span><span
-                                class="text-sm text-[#555555] font-light"> · CdS Bologna, Bologna, Italy</span></div>
+                                class="text-sm text-[#555555]"> · CdS Bologna, Bologna, Italy</span></div>
                         <span class="text-xs text-[#555555] italic">2014</span>
                     </div>
                 </div>
@@ -286,9 +293,9 @@
             <section>
                 <h2 class="section-title text-[#1A5276] text-xs font-bold uppercase tracking-[0.15em]">Languages</h2>
                 <div class="mt-3 flex gap-8 text-sm">
-                    <div><span class="font-bold text-[#1C1C1C]">Italian</span><span class="text-[#555555] font-light">:
+                    <div><span class="font-bold text-[#1C1C1C]">Italian</span><span class="text-[#555555]">:
                             Native</span></div>
-                    <div><span class="font-bold text-[#1C1C1C]">English</span><span class="text-[#555555] font-light">:
+                    <div><span class="font-bold text-[#1C1C1C]">English</span><span class="text-[#555555]">:
                             Fluent</span></div>
                 </div>
             </section>

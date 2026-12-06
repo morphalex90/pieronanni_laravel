@@ -43,10 +43,6 @@ return [
         ],
     ],
 
-    'browsershot' => [
-        'no_sandbox' => (bool) env('BROWSERSHOT_NO_SANDBOX', true),
-    ],
-
     'telegram' => [
         'key' => env('TELEGRAMP_API_TOKEN'),
     ],
