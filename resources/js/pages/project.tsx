@@ -94,7 +94,7 @@ export default function Project({
                         {project.technologies.map((technology) => (
                             <li key={technology.id}>
                                 <span aria-hidden="true">
-                                    <Icon technology={technology.key} />
+                                    <Icon name={technology.key} size={20} />
                                 </span>
                                 <span>{technology.name}</span>
                             </li>

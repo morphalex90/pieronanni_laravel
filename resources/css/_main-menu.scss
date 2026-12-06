@@ -42,37 +42,33 @@
                     margin-top: -5px;
 
                     a {
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        width: 28px;
+                        height: 28px;
                         padding: 0;
                         border: 0;
-                        display: block;
-                        line-height: 0;
+                        border-radius: 50%;
+                        background-color: #ff1493;
+                        color: #000;
+                        transition:
+                            background-color 0.4s,
+                            transform 0.4s;
 
                         &:hover,
-                        &:focus {
-                            img {
-                                transform: rotate(45deg);
-                                background-color: #fff;
-                            }
-
-                            svg {
-                                transform: rotate(45deg);
-                            }
-
-                            svg path {
-                                fill: #fff;
-                            }
+                        &:focus-visible {
+                            background-color: #fff;
+                            transform: rotate(45deg);
                         }
 
-                        img,
-                        svg {
-                            transition: all 0.4s;
-                            background-color: #ff1493;
-                            border-radius: 50%;
-                            height: 27px;
-                            width: 27px;
-                        }
-                        svg path {
-                            fill: #ff1493;
+                        @media (prefers-reduced-motion: reduce) {
+                            transition: background-color 0.4s;
+
+                            &:hover,
+                            &:focus-visible {
+                                transform: none;
+                            }
                         }
                     }
                 }
