@@ -21,8 +21,8 @@ const ALL_TECHNOLOGIES = '*'
 const GROUP_PREVIEW_LIMIT = 8
 
 const GROUP_MODES = [
-    { value: 'company', label: 'Company' },
-    { value: 'year', label: 'Year' },
+    { value: 'company', label: 'By company' },
+    { value: 'year', label: 'By year' },
     { value: 'all', label: 'Newest first' },
 ] as const
 
@@ -197,25 +197,22 @@ export default function Projects({ technologies, allJobs }: { technologies: Tech
                     </div>
                 )}
 
-                <div className="projects-toolbar__row">
-                    <p className="projects-toolbar__summary" aria-live="polite">
-                        {resultSummary}
-                    </p>
-
-                    <div className="projects-toolbar__grouping" role="group" aria-label="Group projects by">
+                <label className="projects-toolbar__sort">
+                    <span className="projects-toolbar__sort-label">
+                        Sort<span className="sr-only"> projects</span>
+                    </span>
+                    <select value={groupMode} onChange={(event) => updateFilters({ groupMode: event.target.value as GroupMode })}>
                         {GROUP_MODES.map((mode) => (
-                            <button
-                                key={mode.value}
-                                type="button"
-                                className={groupMode === mode.value ? 'is-active' : ''}
-                                aria-pressed={groupMode === mode.value}
-                                onClick={() => updateFilters({ groupMode: mode.value })}
-                            >
+                            <option key={mode.value} value={mode.value}>
                                 {mode.label}
-                            </button>
+                            </option>
                         ))}
-                    </div>
-                </div>
+                    </select>
+                </label>
+
+                <p className="sr-only" aria-live="polite">
+                    {resultSummary}
+                </p>
             </div>
 
             {groups.map((group, groupIndex) => {
