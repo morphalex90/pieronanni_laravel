@@ -5,6 +5,7 @@ import Markdown from 'react-markdown'
 import { Meta, SELF_COMPANY_NAME } from '@/components/meta'
 import { NewTabNotice } from '@/components/new-tab-notice'
 import { Layout } from '@/layouts/layout'
+import { trackEvent } from '@/lib/analytics'
 import '../../css/_about.scss'
 import '../../css/_timeline.scss'
 import { about, contact, home, projects as projectsPage } from '@/routes'
@@ -105,20 +106,36 @@ const ProfileCard = ({ jobs, today }: ProfileCardProps) => {
                 </li>
                 <li>
                     <span aria-hidden="true">✉</span>{' '}
-                    <Link href={contact().url} title="Contact me">
+                    <Link
+                        href={contact().url}
+                        title="Contact me"
+                        onClick={() => trackEvent('Hire CTA Click', { page: 'about', position: 'profile' })}
+                    >
                         piero.nanni@gmail.com
                     </Link>
                 </li>
                 <li>
                     <span aria-hidden="true">⌥</span>{' '}
-                    <a href="https://github.com/morphalex90" target="_blank" rel="me noreferrer" title="GitHub">
+                    <a
+                        href="https://github.com/morphalex90"
+                        target="_blank"
+                        rel="me noreferrer"
+                        title="GitHub"
+                        onClick={() => trackEvent('Social Click', { network: 'github', position: 'about' })}
+                    >
                         github.com/morphalex90
                         <NewTabNotice />
                     </a>
                 </li>
                 <li>
                     <span aria-hidden="true">in</span>{' '}
-                    <a href="https://www.linkedin.com/in/piero-nanni-87407193" target="_blank" rel="me noopener noreferrer" title="LinkedIn">
+                    <a
+                        href="https://www.linkedin.com/in/piero-nanni-87407193"
+                        target="_blank"
+                        rel="me noopener noreferrer"
+                        title="LinkedIn"
+                        onClick={() => trackEvent('Social Click', { network: 'linkedin', position: 'about' })}
+                    >
                         linkedin.com/in/piero-nanni
                         <NewTabNotice />
                     </a>

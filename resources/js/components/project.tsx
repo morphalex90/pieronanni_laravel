@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react'
 
 import placeholder from '@/../img/placeholder.svg'
 import Icon from '@/components/icon'
+import { trackEvent } from '@/lib/analytics'
 import { showImagePlaceholder } from '@/lib/utils'
 import { show } from '@/routes/projects'
 import type { ProjectType } from '@/types'
@@ -64,7 +65,7 @@ export default function Project({ project, companyName, delay, isAboveFold = fal
 
             <div className="project-card__body">
                 <h3 className="project-card__title">
-                    <Link href={show(project).url} prefetch>
+                    <Link href={show(project).url} prefetch onClick={() => trackEvent('Project Card Click', { project: project.slug })}>
                         {project.title}
                     </Link>
                 </h3>

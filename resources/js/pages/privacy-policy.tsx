@@ -5,7 +5,7 @@ import { contact, cookiePolicy, home, privacyPolicy } from '@/routes'
 
 import '../../css/_legal.scss'
 
-const LAST_UPDATED = '25 September 2026'
+const LAST_UPDATED = '6 December 2026'
 
 export default function PrivacyPolicy() {
     return (
@@ -58,6 +58,14 @@ export default function PrivacyPolicy() {
                         bots, which is my legitimate interest.
                     </p>
 
+                    <h3>Visitor statistics</h3>
+                    <p>
+                        I use Plausible Analytics, hosted on my own server, to count visits and see how the site is used: which pages are viewed,
+                        where visitors come from, and actions such as clicking a project, downloading my CV or sending the contact form. Plausible
+                        sets no cookies and stores no personal data. Your IP address is only used to make a daily, anonymous visitor count and is
+                        never stored. The legal basis is my legitimate interest in understanding and improving the site.
+                    </p>
+
                     <h3>Server logs and error reports</h3>
                     <p>
                         Like most websites, the server keeps technical logs of requests, which can include your IP address, browser and the pages you
@@ -67,9 +75,10 @@ export default function PrivacyPolicy() {
 
                     <h3>Cookies</h3>
                     <p>
-                        This site sets only the cookies it needs to work, and uses no analytics or advertising tools of its own. The contact page also
-                        loads Google reCAPTCHA, which sets a cookie to block spam, and an embedded Spotify player, which is only loaded if you accept
-                        marketing cookies. See the <Link href={cookiePolicy().url}>Cookie Policy</Link> for the full list.
+                        This site sets only the cookies it needs to work. Its analytics tool, Plausible, sets no cookies, and there are no advertising
+                        tools. The contact page also loads Google reCAPTCHA, which sets a cookie to block spam, and an embedded Spotify player, which
+                        is only loaded if you accept marketing cookies. See the <Link href={cookiePolicy().url}>Cookie Policy</Link> for the full
+                        list.
                     </p>
                 </section>
 
@@ -83,6 +92,10 @@ export default function PrivacyPolicy() {
                                 Privacy Policy
                             </a>{' '}
                             applies.
+                        </li>
+                        <li>
+                            <strong>Plausible Analytics</strong>, which counts visits without cookies. It runs on my own server, so the data is not
+                            shared with Plausible.
                         </li>
                         <li>
                             <strong>Resend</strong>, which delivers contact form messages to my inbox by email.

@@ -5,6 +5,7 @@ import ImageSlider from '@/components/image-slider'
 import { Meta, PERSON_ID, SELF_COMPANY_NAME } from '@/components/meta'
 import { NewTabNotice } from '@/components/new-tab-notice'
 import { Layout } from '@/layouts/layout'
+import { trackEvent } from '@/lib/analytics'
 import { APP_URL } from '@/lib/config'
 import { home, projects } from '@/routes'
 import { show } from '@/routes/projects'
@@ -107,13 +108,25 @@ export default function Project({
 
                         <div className="project-page__actions">
                             {project.url && (
-                                <a href={project.url} className="button" target="_blank" rel="noreferrer">
+                                <a
+                                    href={project.url}
+                                    className="button"
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    onClick={() => trackEvent('Project Visit Site', { project: project.slug })}
+                                >
                                     Visit site
                                     <NewTabNotice />
                                 </a>
                             )}
                             {project.github && (
-                                <a href={project.github} className="button" target="_blank" rel="noreferrer">
+                                <a
+                                    href={project.github}
+                                    className="button"
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    onClick={() => trackEvent('Project GitHub', { project: project.slug })}
+                                >
                                     GitHub
                                     <NewTabNotice />
                                 </a>
@@ -123,7 +136,7 @@ export default function Project({
 
                     {project.media && project.media.length > 0 && (
                         <div className="project-page__images">
-                            <ImageSlider images={project.media} alt={project.title} />
+                            <ImageSlider images={project.media} alt={project.title} trackingId={project.slug} />
                         </div>
                     )}
                 </div>
@@ -131,7 +144,12 @@ export default function Project({
                 {(previousProject || nextProject) && (
                     <nav aria-label="More projects" className="project-page__pager">
                         {previousProject && (
-                            <Link href={show(previousProject).url} rel="prev" className="project-page__pager-link --prev">
+                            <Link
+                                href={show(previousProject).url}
+                                rel="prev"
+                                className="project-page__pager-link --prev"
+                                onClick={() => trackEvent('Project Pager', { direction: 'prev', project: project.slug })}
+                            >
                                 <span className="project-page__pager-label">
                                     <span aria-hidden="true">← </span>Previous project
                                 </span>
@@ -139,7 +157,12 @@ export default function Project({
                             </Link>
                         )}
                         {nextProject && (
-                            <Link href={show(nextProject).url} rel="next" className="project-page__pager-link --next">
+                            <Link
+                                href={show(nextProject).url}
+                                rel="next"
+                                className="project-page__pager-link --next"
+                                onClick={() => trackEvent('Project Pager', { direction: 'next', project: project.slug })}
+                            >
                                 <span className="project-page__pager-label">
                                     Next project<span aria-hidden="true"> →</span>
                                 </span>

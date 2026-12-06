@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react'
+import { trackEvent } from '@/lib/analytics'
 import { showImagePlaceholder } from '@/lib/utils'
 import type { ImageType } from '@/types'
 
@@ -9,7 +10,7 @@ import '../../css/_image-slider.scss'
  * slide track, and a polite live region so screen readers hear which slide is now showing. The viewport takes the
  * height of the current slide, so screenshots of different heights don't leave empty space under the shorter ones.
  */
-export default function ImageSlider({ images, alt }: { images: ImageType[]; alt: string }) {
+export default function ImageSlider({ images, alt, trackingId }: { images: ImageType[]; alt: string; trackingId?: string }) {
     const [currentIndex, setCurrentIndex] = useState(0)
     const trackId = useId()
     const slideRefs = useRef<(HTMLDivElement | null)[]>([])
@@ -35,7 +36,10 @@ export default function ImageSlider({ images, alt }: { images: ImageType[]; alt:
         return () => observer.disconnect()
     }, [currentIndex, hasMultipleImages])
 
-    const goTo = (index: number) => setCurrentIndex((index + images.length) % images.length)
+    const goTo = (index: number, direction: 'prev' | 'next') => {
+        trackEvent('Image Slider', { direction, ...(trackingId ? { project: trackingId } : {}) })
+        setCurrentIndex((index + images.length) % images.length)
+    }
 
     return (
         <div className="image-slider" role="region" aria-roledescription="carousel" aria-label={`${alt} screenshots`}>
@@ -70,7 +74,7 @@ export default function ImageSlider({ images, alt }: { images: ImageType[]; alt:
                         <button
                             type="button"
                             className="image-slider__arrow image-slider__arrow--prev"
-                            onClick={() => goTo(currentIndex - 1)}
+                            onClick={() => goTo(currentIndex - 1, 'prev')}
                             aria-controls={trackId}
                             aria-label="Previous screenshot"
                         >
@@ -79,7 +83,7 @@ export default function ImageSlider({ images, alt }: { images: ImageType[]; alt:
                         <button
                             type="button"
                             className="image-slider__arrow image-slider__arrow--next"
-                            onClick={() => goTo(currentIndex + 1)}
+                            onClick={() => goTo(currentIndex + 1, 'next')}
                             aria-controls={trackId}
                             aria-label="Next screenshot"
                         >

@@ -2,6 +2,7 @@ import { Link } from '@inertiajs/react'
 import { useEffect, useRef, useState } from 'react'
 import { useCookieConsent } from '@/hooks/use-cookie-consent'
 import { useIsClient } from '@/hooks/use-is-client'
+import { trackEvent } from '@/lib/analytics'
 import { closeCookiePreferences, saveCookieConsent } from '@/lib/cookie-consent'
 import { cookiePolicy } from '@/routes'
 
@@ -68,6 +69,11 @@ function CookieBannerDialog({
         return () => document.removeEventListener('keydown', handleKeyDown)
     }, [canDismiss])
 
+    const saveConsent = (choice: 'accept' | 'reject' | 'custom', marketing: boolean) => {
+        trackEvent('Cookie Consent', { choice, marketing })
+        saveCookieConsent({ marketing })
+    }
+
     return (
         <section
             className="cookie-banner"
@@ -117,14 +123,14 @@ function CookieBannerDialog({
             )}
 
             <div className="cookie-banner__actions">
-                <button type="button" className="button" onClick={() => saveCookieConsent({ marketing: false })}>
+                <button type="button" className="button" onClick={() => saveConsent('reject', false)}>
                     Reject all
                 </button>
-                <button type="button" className="button" onClick={() => saveCookieConsent({ marketing: true })}>
+                <button type="button" className="button" onClick={() => saveConsent('accept', true)}>
                     Accept all
                 </button>
                 {isShowingPreferences ? (
-                    <button type="button" className="button" onClick={() => saveCookieConsent({ marketing: isMarketingAllowed })}>
+                    <button type="button" className="button" onClick={() => saveConsent('custom', isMarketingAllowed)}>
                         Save choices
                     </button>
                 ) : (
