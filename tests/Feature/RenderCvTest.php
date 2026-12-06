@@ -21,6 +21,15 @@ it('lists freelance projects under selected projects instead of the experience t
         ->and(mb_strpos($html, 'OctoURL'))->toBeGreaterThan(mb_strpos($html, 'Selected Projects'));
 });
 
+it('shows the year each selected project was published', function (): void {
+    $freelanceJob = Job::factory()->create(['company' => ['name' => 'Piero Nanni', 'url' => 'https://pieronanni.me']]);
+    Project::factory()->for($freelanceJob)->create(['title' => 'ApexMidnight', 'published_at' => '2026-07-09']);
+
+    $html = app(RenderCv::class)->html();
+
+    expect($html)->toMatch('/ApexMidnight<\/a>\s*<span[^>]*> · 2026<\/span>/');
+});
+
 it('leaves out projects hidden from the cv', function (): void {
     $freelanceJob = Job::factory()->create(['company' => ['name' => 'Piero Nanni', 'url' => 'https://pieronanni.me']]);
     Project::factory()->for($freelanceJob)->create(['title' => 'OctoURL']);
