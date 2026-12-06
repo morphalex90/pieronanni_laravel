@@ -2,7 +2,9 @@
 
 declare(strict_types=1);
 
+use App\Models\Project;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 /*
@@ -46,7 +48,26 @@ expect()->extend('toBeOne', function () {
 |
 */
 
-function something()
+/**
+ * Attach screenshot rows to a project. The files themselves are not needed: a missing image falls back to the placeholder.
+ */
+function attachScreenshots(Project $project, int $count): void
 {
-    // ..
+    foreach (range(1, $count) as $index) {
+        DB::table('media')->insert([
+            'model_type' => Project::class,
+            'model_id' => $project->id,
+            'collection_name' => 'images',
+            'name' => 'screenshot-' . $index,
+            'file_name' => 'screenshot-' . $index . '.png',
+            'mime_type' => 'image/png',
+            'disk' => 'public',
+            'size' => 1,
+            'manipulations' => '[]',
+            'custom_properties' => '[]',
+            'generated_conversions' => '[]',
+            'responsive_images' => '[]',
+            'order_column' => $index,
+        ]);
+    }
 }
