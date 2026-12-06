@@ -2,6 +2,7 @@ import { Link } from '@inertiajs/react'
 import { m } from 'framer-motion'
 import { useMemo } from 'react'
 import Markdown from 'react-markdown'
+import Icon from '@/components/icon'
 import { Meta, SELF_COMPANY_NAME } from '@/components/meta'
 import { NewTabNotice } from '@/components/new-tab-notice'
 import { Layout } from '@/layouts/layout'
@@ -102,10 +103,10 @@ const ProfileCard = ({ jobs, today }: ProfileCardProps) => {
 
             <ul className="about__links">
                 <li>
-                    <span aria-hidden="true">⌖</span> London, UK
+                    <Icon name="location" size={16} /> London, UK
                 </li>
                 <li>
-                    <span aria-hidden="true">✉</span>{' '}
+                    <Icon name="mail" size={16} />{' '}
                     <Link
                         href={contact().url}
                         title="Contact me"
@@ -115,7 +116,7 @@ const ProfileCard = ({ jobs, today }: ProfileCardProps) => {
                     </Link>
                 </li>
                 <li>
-                    <span aria-hidden="true">⌥</span>{' '}
+                    <Icon name="github" size={16} />{' '}
                     <a
                         href="https://github.com/morphalex90"
                         target="_blank"
@@ -128,7 +129,7 @@ const ProfileCard = ({ jobs, today }: ProfileCardProps) => {
                     </a>
                 </li>
                 <li>
-                    <span aria-hidden="true">in</span>{' '}
+                    <Icon name="linkedin" size={16} />{' '}
                     <a
                         href="https://www.linkedin.com/in/piero-nanni-87407193"
                         target="_blank"

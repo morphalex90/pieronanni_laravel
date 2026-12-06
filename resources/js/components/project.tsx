@@ -83,7 +83,7 @@ export default function Project({ project, companyName, delay, isAboveFold = fal
                         {project.technologies.map((technology) => (
                             <li key={technology.id}>
                                 <span aria-hidden="true">
-                                    <Icon technology={technology.key} />
+                                    <Icon name={technology.key} size={14} />
                                 </span>
                                 {technology.name}
                             </li>

@@ -71,12 +71,15 @@
         gap: 8px;
         word-break: break-word;
 
-        span {
-            display: inline-block;
-            width: 18px;
+        li {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        svg {
+            flex: none;
             color: #ff5cad;
-            font-weight: 700;
-            text-align: center;
         }
 
         a {

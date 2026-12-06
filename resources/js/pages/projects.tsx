@@ -190,7 +190,7 @@ export default function Projects({ technologies, allJobs }: { technologies: Tech
                                 >
                                     {technology.key !== ALL_TECHNOLOGIES && (
                                         <span aria-hidden="true">
-                                            <Icon technology={technology.key} />
+                                            <Icon name={technology.key} size={20} />
                                         </span>
                                     )}
                                     <span>{technology.name}</span>
