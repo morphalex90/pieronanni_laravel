@@ -1,12 +1,12 @@
 import { Link } from '@inertiajs/react'
 import Markdown from 'react-markdown'
 import Icon from '@/components/icon'
-import { Meta, PERSON_ID } from '@/components/meta'
+import { Meta, PERSON_ID, SELF_COMPANY_NAME } from '@/components/meta'
 import { NewTabNotice } from '@/components/new-tab-notice'
 import { Layout } from '@/layouts/layout'
 import { APP_URL } from '@/lib/config'
 import { showImagePlaceholder } from '@/lib/utils'
-import { contact, freelance, home, projects } from '@/routes'
+import { home, projects } from '@/routes'
 import { show } from '@/routes/projects'
 import type { ProjectType } from '@/types'
 
@@ -15,7 +15,9 @@ import '../../css/_project.scss'
 export default function Project({ project, isIndexable }: { project: ProjectType; isIndexable: boolean }) {
     const url = show(project).url
     const technologyNames = project.technologies.map((technology) => technology.name)
-    const companyName = project.job?.company.name
+    const company = project.job?.company
+    const companyName = company?.name
+    const projectId = APP_URL + url + '#project'
     const year = project.published_at.substring(0, 4)
     const title = `${project.title}: ${technologyNames.length > 0 ? technologyNames.slice(0, 2).join(' & ') : 'web'} project`
     const description = project.description_cv
@@ -30,6 +32,7 @@ export default function Project({ project, isIndexable }: { project: ProjectType
                 description={description.length > 160 ? description.substring(0, 157).trimEnd() + '...' : description}
                 image={project.media?.[0]?.thumbnail_url}
                 noIndex={!isIndexable}
+                mainEntity={{ '@id': projectId }}
                 breadcrumbs={[
                     { name: 'Home', url: home().url },
                     { name: 'Projects', url: projects().url },
@@ -38,15 +41,20 @@ export default function Project({ project, isIndexable }: { project: ProjectType
                 entities={[
                     {
                         '@type': 'CreativeWork',
-                        '@id': APP_URL + url + '#project',
+                        '@id': projectId,
                         name: project.title,
                         url: APP_URL + url,
+                        isPartOf: { '@id': APP_URL + projects().url + '#webpage' },
                         ...(project.description_cv ? { abstract: project.description_cv } : {}),
                         dateCreated: project.published_at,
                         creator: { '@id': PERSON_ID },
+                        ...(company && company.name !== SELF_COMPANY_NAME
+                            ? { sourceOrganization: { '@type': 'Organization', name: company.name, url: company.url } }
+                            : {}),
                         keywords: technologyNames,
                         ...(project.media?.[0] ? { image: project.media[0].thumbnail_url } : {}),
                         ...(project.url ? { sameAs: project.url } : {}),
+                        ...(project.github ? { subjectOf: { '@type': 'SoftwareSourceCode', codeRepository: project.github } } : {}),
                     },
                 ]}
             />
@@ -99,12 +107,6 @@ export default function Project({ project, isIndexable }: { project: ProjectType
                                 </a>
                             )}
                         </div>
-
-                        <p>
-                            Need something similar built in Laravel or React? See how I can help as a{' '}
-                            <Link href={freelance().url}>freelance developer</Link>, <Link href={contact().url}>get in touch</Link> or browse{' '}
-                            <Link href={projects().url}>more projects</Link>.
-                        </p>
                     </div>
 
                     {project.media && project.media.length > 0 && (

@@ -5,7 +5,9 @@ import { Meta } from '@/components/meta'
 import { NewTabNotice } from '@/components/new-tab-notice'
 import Project from '@/components/project'
 import { Layout } from '@/layouts/layout'
+import { APP_URL } from '@/lib/config'
 import { home, projects } from '@/routes'
+import { show as showProject } from '@/routes/projects'
 import type { JobType, ProjectType, TechnologyType } from '@/types'
 
 import '../../css/_projects.scss'
@@ -99,6 +101,28 @@ export default function Projects({ technologies, allJobs }: { technologies: Tech
 
     const groups = groupEntries(filteredEntries, groupMode, allJobs)
 
+    /**
+     * Every project, newest first, regardless of the active filter: the structured data describes the canonical /projects page.
+     */
+    const projectListId = APP_URL + projects().url + '#projects'
+    const projectList = useMemo(
+        () => ({
+            '@type': 'ItemList',
+            '@id': projectListId,
+            numberOfItems: allEntries.length,
+            itemListElement: [...allEntries].sort(byNewest).map(({ project }, index) => {
+                const projectUrl = APP_URL + showProject(project).url
+
+                return {
+                    '@type': 'ListItem',
+                    position: index + 1,
+                    item: { '@id': projectUrl + '#project', name: project.title, url: projectUrl },
+                }
+            }),
+        }),
+        [allEntries, projectListId],
+    )
+
     const activeTechnology = technologies.find((technology) => technology.key === technologyKey)
     const resultSummary =
         technologyKey === ALL_TECHNOLOGIES
@@ -135,6 +159,8 @@ export default function Projects({ technologies, allJobs }: { technologies: Tech
                 description="Browse 30+ web projects by Piero Nanni: Laravel e-commerce, React apps, WordPress and Drupal sites built across London and Bologna."
                 title="Laravel, React & WordPress Projects"
                 pageType="CollectionPage"
+                mainEntity={{ '@id': projectListId }}
+                entities={[projectList]}
                 breadcrumbs={[
                     { name: 'Home', url: home().url },
                     { name: 'Projects', url: projects().url },

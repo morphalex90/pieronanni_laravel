@@ -2,7 +2,7 @@ import { Link } from '@inertiajs/react'
 import { m } from 'framer-motion'
 import { useMemo } from 'react'
 import Markdown from 'react-markdown'
-import { Meta } from '@/components/meta'
+import { Meta, SELF_COMPANY_NAME } from '@/components/meta'
 import { NewTabNotice } from '@/components/new-tab-notice'
 import { Layout } from '@/layouts/layout'
 import '../../css/_about.scss'
@@ -227,8 +227,36 @@ const TimelineItem = ({ job, today }: TimelineItemProps) => {
     )
 }
 
+/**
+ * Structured data for the person's career: current employers as EmployeeRole on worksFor, past ones as OrganizationRole
+ * on alumniOf (schema.org has no "worked for" property), and knowsAbout ranked by how many projects use each technology.
+ * Freelance work is listed under the person's own name, so it is not an employer.
+ */
+const buildPersonCareer = (jobs: JobType[]): Record<string, unknown> => {
+    const employerJobs = jobs.filter((job) => job.company.name !== SELF_COMPANY_NAME)
+    const toRole = (job: JobType, type: 'EmployeeRole' | 'OrganizationRole', property: 'worksFor' | 'alumniOf') => ({
+        '@type': type,
+        roleName: job.title.trim(),
+        startDate: job.started_at.substring(0, 10),
+        ...(job.ended_at ? { endDate: job.ended_at.substring(0, 10) } : {}),
+        [property]: { '@type': 'Organization', name: job.company.name, url: job.company.url },
+    })
+
+    const technologyCounts = new Map<string, number>()
+    jobs.flatMap((job) => job.projects)
+        .flatMap((project) => project.technologies)
+        .forEach((technology) => technologyCounts.set(technology.name, (technologyCounts.get(technology.name) ?? 0) + 1))
+
+    return {
+        worksFor: employerJobs.filter((job) => !job.ended_at).map((job) => toRole(job, 'EmployeeRole', 'worksFor')),
+        alumniOf: employerJobs.filter((job) => job.ended_at).map((job) => toRole(job, 'OrganizationRole', 'alumniOf')),
+        ...(technologyCounts.size > 0 ? { knowsAbout: [...technologyCounts].sort((a, b) => b[1] - a[1]).map(([name]) => name) } : {}),
+    }
+}
+
 export default function About({ jobs }: { jobs: JobType[] }) {
     const today = useMemo(() => new Date(), [])
+    const personCareer = useMemo(() => buildPersonCareer(jobs), [jobs])
 
     return (
         <Layout className="about">
@@ -237,6 +265,7 @@ export default function About({ jobs }: { jobs: JobType[] }) {
                 description="Piero Nanni is a full-stack developer with over ten years of experience across London and Bologna, specialising in Laravel, React, WordPress and Drupal."
                 title="About Me: Laravel & React Developer in London"
                 pageType="ProfilePage"
+                person={personCareer}
                 breadcrumbs={[
                     { name: 'Home', url: home().url },
                     { name: 'About', url: about().url },
