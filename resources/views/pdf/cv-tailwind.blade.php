@@ -61,6 +61,10 @@
         .keep-together {
             break-inside: avoid;
         }
+
+        .keep-with-next {
+            break-after: avoid;
+        }
     </style>
 </head>
 
@@ -74,8 +78,9 @@
             </div>
             <div class="shrink-0 space-y-0.5 text-right text-[11.5px] text-white/90">
                 <p>London, UK · +44 7724 146851</p>
-                <p><a href="mailto:piero.nanni@gmail.com">piero.nanni@gmail.com</a></p>
-                <p><a href="https://pieronanni.me">pieronanni.me</a> · <a href="https://github.com/morphalex90">github.com/morphalex90</a></p>
+                <p><a href="mailto:piero.nanni@gmail.com">piero.nanni@gmail.com</a> · <a href="https://pieronanni.me">pieronanni.me</a></p>
+                <p><a href="https://www.linkedin.com/in/piero-nanni-87407193">linkedin.com/in/piero-nanni-87407193</a></p>
+                <p><a href="https://github.com/morphalex90">github.com/morphalex90</a></p>
             </div>
         </header>
 
@@ -127,7 +132,7 @@
                             @php($cvProjects = $job->projects->where('is_visible_in_cv', true))
                             @if ($cvProjects->isNotEmpty())
                                 <div class="mt-2 border-l-2 border-[#AED6F1] pl-2.5">
-                                    <p class="text-[10.5px] font-bold uppercase text-[#555555]">Key projects</p>
+                                    <p class="keep-with-next text-[10.5px] font-bold uppercase text-[#555555]">Key projects</p>
                                     <ul class="mt-0.5 space-y-0.5 text-[12px]">
                                         @foreach ($cvProjects as $project)
                                             <li>
