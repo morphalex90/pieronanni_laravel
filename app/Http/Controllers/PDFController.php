@@ -29,7 +29,7 @@ final class PDFController extends Controller
     {
         return ResponseFactory::make($bytes, headers: [
             'Content-Type' => 'application/pdf',
-            'Content-Disposition' => 'inline; filename="cv_piero_nanni.pdf"',
+            'Content-Disposition' => 'inline; filename="Piero-Nanni-CV.pdf"',
         ]);
     }
 }

@@ -1,10 +1,13 @@
 @php
     $skillGroups = [
-        'Languages & Markup' => ['PHP', 'JavaScript', 'TypeScript', 'SQL', 'CSS3 / Sass', 'BEM'],
-        'Frameworks & Libraries' => ['Laravel', 'Next.js', 'React', 'Inertia.js', 'Bootstrap', 'jQuery'],
-        'CMS & Platforms' => ['WordPress Gutenberg Blocks', 'Drupal', 'Magento'],
-        'Tools & DevOps' => ['Git', 'Linux / Shell', 'AWS (S3)', 'CI/CD', 'REST APIs', 'Docker', 'Testing (Pest)'],
+        'Languages' => ['PHP', 'JavaScript', 'TypeScript', 'SQL', 'HTML5', 'CSS3 / Sass', 'BEM'],
+        'Back-end' => ['Laravel', 'REST APIs', 'MySQL', 'Redis', 'Queues', 'Filament', 'Stripe', 'WebSockets'],
+        'Front-end' => ['React', 'Next.js', 'Inertia.js', 'Tailwind CSS', 'Vite', 'Bootstrap', 'jQuery'],
+        'CMS & Platforms' => ['WordPress (Gutenberg, ACF)', 'Drupal', 'Headless CMS (Storyblok, Contentful)'],
+        'Tools & DevOps' => ['Git', 'Docker', 'CI/CD', 'AWS (S3)', 'Linux / Shell', 'Testing (Pest, PHPUnit)'],
     ];
+
+    $keywords = collect($skillGroups)->flatten()->implode(', ');
 @endphp
 <!DOCTYPE html>
 <html lang="en">
@@ -14,7 +17,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     {{-- Inlined so the renderer needs no network access (all http(s) requests are blocked). --}}
     <style>{!! Illuminate\Support\Facades\Vite::content('resources/css/app.css') !!}</style>
-    <title>CV Piero Nanni</title>
+    <title>Piero Nanni - Full-Stack Laravel Developer CV</title>
+    {{-- Fagus maps these to the PDF Author, Subject and Keywords that CV parsers read. --}}
+    <meta name="author" content="Piero Nanni">
+    <meta name="description" content="CV of Piero Nanni, Full-Stack Laravel Developer (PHP, React, Next.js, TypeScript) based in London, UK.">
+    <meta name="keywords" content="{{ $keywords }}">
     {{-- Lato and Playfair Display, embedded as data URIs by App\Actions\RenderCv. --}}
     <style>{!! $fontFaces ?? '' !!}</style>
 
@@ -74,24 +81,25 @@
         <header class="flex items-end justify-between gap-6 bg-[#1A5276] px-[12mm] py-[7mm]">
             <div>
                 <h1 class="text-[40px] leading-none tracking-tight text-white">Piero Nanni</h1>
-                <p class="mt-2 text-[15px] text-[#BFD9F0]">Full-Stack Developer · PHP (Laravel) &amp; React / Next.js</p>
+                <p class="mt-2 text-[15px] text-[#BFD9F0]">Full-Stack Laravel Developer · PHP, React, Next.js, TypeScript</p>
             </div>
             <div class="shrink-0 space-y-0.5 text-right text-[11.5px] text-white/90">
-                <p>London, UK · +44 7724 146851</p>
-                <p><a href="mailto:piero.nanni@gmail.com">piero.nanni@gmail.com</a> · <a href="https://pieronanni.me">pieronanni.me</a></p>
+                <p>London, UK · Full UK right to work (ILR)</p>
+                <p>+44 7724 146851 · <a href="mailto:piero.nanni@gmail.com">piero.nanni@gmail.com</a></p>
                 <p><a href="https://www.linkedin.com/in/piero-nanni-87407193">linkedin.com/in/piero-nanni-87407193</a></p>
-                <p><a href="https://github.com/morphalex90">github.com/morphalex90</a></p>
+                <p><a href="https://pieronanni.me">pieronanni.me</a> · <a href="https://github.com/morphalex90">github.com/morphalex90</a></p>
             </div>
         </header>
 
         <main class="space-y-6 px-[12mm] py-[8mm]">
 
             <section>
-                <h2 class="section-title">Profile</h2>
+                <h2 class="section-title">Summary</h2>
                 <p>
-                    Full-stack developer with 10 years of experience building and optimising web applications,
-                    specialising in Laravel, React and modern web architecture. Comfortable owning projects
-                    end-to-end, from API design to front-end implementation and DevOps deployment.
+                    Full-stack developer with 10+ years of experience building and optimising web applications
+                    with PHP, Laravel, React, Next.js and TypeScript. Comfortable owning projects end-to-end, from
+                    REST API design and database modelling to front-end implementation, performance, SEO and
+                    CI/CD deployment.
                 </p>
             </section>
 
