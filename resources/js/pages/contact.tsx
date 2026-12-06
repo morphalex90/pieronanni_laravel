@@ -111,9 +111,8 @@ export default function Contact() {
                     transition={{ duration: ANIMATION_DURATION, delay: ANIMATION_DELAYS[0] }}
                 >
                     <p>
-                        Have a project in mind, need help with an existing Laravel or React app, or just want to say hello? Tell me what
-                        you&#39;re working on, your timeline and, if you have one, a rough budget. I usually reply within a couple of
-                        working days.
+                        Have a project in mind, need help with an existing Laravel or React app, or just want to say hello? Tell me what you&#39;re
+                        working on, your timeline and, if you have one, a rough budget. I usually reply within a couple of working days.
                     </p>
 
                     <Form
@@ -201,12 +200,7 @@ export default function Contact() {
                                         <InputError id="privacy_error" className="mt-2" message={errors.privacy} />
                                     </div>
 
-                                    <button
-                                        className="button"
-                                        type="submit"
-                                        onClick={submitWithRecaptcha}
-                                        aria-disabled={processing || isSubmitting}
-                                    >
+                                    <button className="button" type="submit" onClick={submitWithRecaptcha} aria-disabled={processing || isSubmitting}>
                                         {processing || isSubmitting ? 'Sending…' : 'Send'}
                                     </button>
                                 </div>
