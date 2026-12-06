@@ -128,7 +128,7 @@
                                     <span class="text-[12px] text-[#888888]"> · {{ $job->location }}</span>
                                 </p>
                                 <p class="shrink-0 text-[11px] text-[#555555]">
-                                    {{ Carbon\Carbon::parse($job->started_at)->format('M Y') }} –
+                                    {{ Carbon\Carbon::parse($job->started_at)->format('M Y') }} -
                                     {{ $job->ended_at ? Carbon\Carbon::parse($job->ended_at)->format('M Y') : 'Present' }}
                                 </p>
                             </div>
@@ -145,7 +145,7 @@
                                         @foreach ($cvProjects as $project)
                                             <li>
                                                 <a href="{{ $project->url }}" class="font-bold text-[#1A5276]">{{ $project->title }}</a>
-                                                <span class="text-[#555555]"> – {{ $project->description_cv }}</span>
+                                                <span class="text-[#555555]"> - {{ $project->description_cv }}</span>
                                             </li>
                                         @endforeach
                                     </ul>
