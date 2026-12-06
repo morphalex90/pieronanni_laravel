@@ -162,7 +162,12 @@
                     <div class="grid grid-cols-2 gap-x-6 gap-y-2 text-[12px]">
                         @foreach ($selectedProjects as $project)
                             <div class="keep-together">
-                                <a href="{{ $project->url }}" class="font-bold text-[#1A5276]">{{ $project->title }}</a>
+                                <p>
+                                    <a href="{{ $project->url }}" class="font-bold text-[#1A5276]">{{ $project->title }}</a>
+                                    @if ($project->published_at)
+                                        <span class="text-[#888888]"> · {{ Carbon\Carbon::parse($project->published_at)->format('Y') }}</span>
+                                    @endif
+                                </p>
                                 <p class="text-[#555555]">{{ $project->description_cv }}</p>
                             </div>
                         @endforeach
