@@ -3,9 +3,11 @@
     top: 0;
     width: 100%;
     padding: 20px 0;
-    background: rgb(0, 0, 0);
-    background: linear-gradient(180deg, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0) 100%);
-    z-index: 1;
+    // Solid so page content scrolling underneath stays hidden behind the menu.
+    background-color: #000;
+    border-bottom: 1px solid rgba(255, 20, 147, 0.3);
+    // Above sticky page elements (e.g. the Projects filter bar at z-index 5).
+    z-index: 10;
 
     &__container {
         display: flex;
@@ -14,6 +16,12 @@
         width: 100%;
         max-width: 95%;
         margin: auto;
+        // Matches the burger's height, so the absolutely positioned burger stays inside the header on phones.
+        min-height: 27px;
+
+        @media only screen and (min-width: 768px) {
+            min-height: 0;
+        }
     }
 
     &__menu {

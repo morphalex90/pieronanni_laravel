@@ -1,10 +1,39 @@
+@use 'mixins';
+
+.page-project main a:focus-visible {
+    @include mixins.focus-ring;
+    border-radius: 2px;
+}
+
+// The page scrolls over the fixed neon grid, so the content sits on a dark card to keep text above 7:1 (WCAG AAA).
 .project-page {
+    @include mixins.glass-card;
     max-width: 1100px;
-    margin: 0 auto;
+    margin: 0 auto 40px;
+    padding: 20px;
+
+    @media only screen and (min-width: 768px) {
+        padding: 30px;
+    }
 
     &__breadcrumb {
         margin-bottom: 10px;
         font-size: 0.9rem;
+
+        ol {
+            display: flex;
+            flex-wrap: wrap;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        // The separator is drawn in CSS so screen readers don't read a slash between the items.
+        li + li::before {
+            content: '/' / '';
+            margin: 0 8px;
+            color: #ccc;
+        }
 
         a {
             text-decoration: underline;
@@ -62,5 +91,40 @@
             width: 100%;
             height: auto;
         }
+    }
+
+    &__pager {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 20px;
+        margin-top: 30px;
+        padding-top: 20px;
+        border-top: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    &__pager-link {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        max-width: 100%;
+
+        &.--next {
+            margin-left: auto;
+            text-align: right;
+        }
+
+        &:hover .project-page__pager-title {
+            text-decoration: underline;
+        }
+    }
+
+    &__pager-label {
+        font-size: 0.9rem;
+        color: #ccc;
+    }
+
+    &__pager-title {
+        font-weight: bold;
     }
 }

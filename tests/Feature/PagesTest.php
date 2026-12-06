@@ -16,9 +16,11 @@ it('renders the homepage', function () {
         ->assertInertia(fn (AssertableInertia $page) => $page->component('welcome'));
 });
 
-it('renders the about page with the jobs, newest first', function () {
+it('renders the about page with the jobs, newest first, including their projects and technologies', function () {
     $older = Job::factory()->create(['started_at' => now()->subYears(3)]);
     $newer = Job::factory()->create(['started_at' => now()->subYear()]);
+    $project = Project::factory()->for($newer)->create();
+    $project->technologies()->attach(Technology::factory()->create(['name' => 'Laravel']));
 
     $this->get(route('about'))
         ->assertOk()
@@ -27,6 +29,9 @@ it('renders the about page with the jobs, newest first', function () {
             ->has('jobs', 2)
             ->where('jobs.0.id', $newer->id)
             ->where('jobs.1.id', $older->id)
+            ->where('jobs.0.projects.0.slug', $project->slug)
+            ->where('jobs.0.projects.0.technologies.0.name', 'Laravel')
+            ->has('jobs.1.projects', 0)
         );
 });
 
@@ -67,6 +72,40 @@ it('marks a project page with a thin description as not indexable', function () 
     $this->get('/projects/kobra-pdf')
         ->assertOk()
         ->assertInertia(fn (AssertableInertia $page) => $page->where('isIndexable', false));
+});
+
+it('marks a project page hidden from the CV as not indexable, even with a long description', function () {
+    Project::factory()->for(Job::factory())->hiddenFromCv()->create(['title' => 'SEO Tools', 'description' => str_repeat('word ', 60)]);
+
+    $this->get('/projects/seo-tools')
+        ->assertOk()
+        ->assertInertia(fn (AssertableInertia $page) => $page->where('isIndexable', false));
+});
+
+it('links a project page to the newer and older projects, in projects page order', function () {
+    $job = Job::factory()->create();
+    $oldest = Project::factory()->for($job)->create(['published_at' => '2020-01-01']);
+    $middle = Project::factory()->for($job)->create(['published_at' => '2022-01-01']);
+    $sameDayNewer = Project::factory()->for($job)->create(['published_at' => '2022-01-01']);
+    $newest = Project::factory()->for($job)->create(['published_at' => '2024-01-01']);
+
+    $this->get(route('projects.show', $middle))
+        ->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('previousProject.slug', $sameDayNewer->slug)
+            ->where('nextProject.slug', $oldest->slug)
+        );
+
+    $this->get(route('projects.show', $newest))
+        ->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('previousProject', null)
+            ->where('nextProject.slug', $sameDayNewer->slug)
+        );
+
+    $this->get(route('projects.show', $oldest))
+        ->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('previousProject.slug', $middle->slug)
+            ->where('nextProject', null)
+        );
 });
 
 it('returns 404 for an unknown project slug', function () {

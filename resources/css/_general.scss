@@ -4,6 +4,30 @@
     box-sizing: border-box;
 }
 
+html {
+    scrollbar-gutter: stable;
+    scrollbar-color: #ff1493 #000;
+}
+
+::-webkit-scrollbar {
+    width: 12px;
+    height: 12px;
+}
+
+::-webkit-scrollbar-track {
+    background-color: #000;
+}
+
+::-webkit-scrollbar-thumb {
+    background-color: #ff1493;
+    border: 3px solid #000;
+    border-radius: 999px;
+
+    &:hover {
+        background-color: #ff5cad;
+    }
+}
+
 ::-moz-selection {
     color: #fff;
     background: #ff1493;
@@ -28,6 +52,19 @@ body {
     min-height: 100vh;
     display: flex;
     flex-direction: column;
+}
+
+// Text for screen readers only. Public pages don't load Tailwind (app.css), so its utility is redefined here.
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border-width: 0;
 }
 
 .visually-hidden {
@@ -120,8 +157,9 @@ main {
     outline: none;
 }
 
+// Header height plus ~30px, so page titles sit clear of the header's bottom border.
 .content-wrapper {
-    padding-top: 55px;
+    padding-top: 97px;
     flex: 1 1;
 
     .homepage &,
@@ -132,7 +170,16 @@ main {
     @media only screen and (min-width: 768px) {
         // display: flex;
         // min-height: 602px;
-        padding-top: 62px;
+        padding-top: 93px;
+    }
+
+    // The homepage hero already adds its own top spacing.
+    .homepage & {
+        padding-top: 82px;
+
+        @media only screen and (min-width: 768px) {
+            padding-top: 62px;
+        }
     }
 }
 
@@ -238,4 +285,9 @@ ul {
         transition-duration: 0.01ms !important;
         scroll-behavior: auto !important;
     }
+}
+
+// Set while a form submits: unlike `disabled`, it keeps the button focusable.
+.button[aria-disabled='true'] {
+    cursor: progress;
 }

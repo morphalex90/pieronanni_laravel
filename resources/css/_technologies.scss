@@ -1,78 +1,76 @@
+// Technology filter, shown inside the projects toolbar.
 .technologies {
+    // Contains the absolutely positioned .sr-only counts; without it, the ones scrolled off-screen escape this
+    // scroll container and stretched the whole page 434px sideways on phones.
+    position: relative;
     display: flex;
-    gap: 7px 17px;
-    margin-bottom: 30px;
-    overflow-x: scroll;
-
-    border: 1px solid #ff1493;
-    border-radius: 25px;
-    padding: 5px 7px;
+    gap: 4px 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    // On phones the filters scroll sideways; fading the right edge shows there is more to scroll to.
+    mask-image: linear-gradient(to right, #000 85%, transparent);
 
     &::-webkit-scrollbar {
         display: none;
     }
 
     @media only screen and (min-width: 768px) {
-        gap: 10px 30px;
-        overflow-x: unset;
-
         flex-wrap: wrap;
         justify-content: center;
-
-        border: none;
-        border-radius: 0;
-        padding: 0;
+        overflow-x: visible;
+        mask-image: none;
     }
 
     &__single {
         appearance: none;
         background: none;
-        border: none;
-        padding: 0;
+        border: 1px solid transparent;
+        border-radius: 999px;
+        padding: 0 10px;
         font: inherit;
+        font-size: 13px;
         color: inherit;
+        white-space: nowrap;
 
-        width: 100%;
         cursor: pointer;
-        transition: all 0.4s;
+        transition:
+            color 0.3s,
+            border-color 0.3s;
         display: flex;
-        gap: 0 5px;
+        flex: none;
+        gap: 6px;
         align-items: center;
         min-height: 44px;
-        flex: 0 0 100px;
-        max-width: 100px;
-
-        &:first-child {
-            max-width: 40px;
-        }
-
-        @media only screen and (min-width: 768px) {
-            flex: none;
-            max-width: none;
-            width: auto;
-        }
 
         // #ff5cad hits 7.39:1 on black; brand #ff1493 only reaches 5.77:1 (WCAG 1.4.6 AAA needs 7:1)
-        &.is-active,
         &:hover {
             color: #ff5cad;
         }
 
-        span {
-            font-size: 12px;
+        &.is-active {
+            color: #ff5cad;
+            border-color: #ff1493;
+        }
 
-            @media only screen and (min-width: 768px) {
-                font-size: 14px;
-            }
+        > span {
+            display: inline-flex;
         }
 
         svg {
-            height: 25px;
-            width: 25px;
+            height: 20px;
+            width: 20px;
 
             path {
                 fill: #ff1493;
             }
         }
+    }
+
+    &__count {
+        padding: 0 6px;
+        border: 1px solid rgba(255, 255, 255, 0.35);
+        border-radius: 999px;
+        font-size: 11px;
+        color: #ccc;
     }
 }

@@ -1,5 +1,6 @@
 import { Head } from '@inertiajs/react'
 import { APP_URL } from '@/lib/config'
+import { contact } from '@/routes'
 
 export type Breadcrumb = {
     name: string
@@ -7,6 +8,7 @@ export type Breadcrumb = {
 }
 
 export const PERSON_ID = APP_URL + '/#person'
+export const SELF_COMPANY_NAME = 'Piero Nanni'
 const WEBSITE_ID = APP_URL + '/#website'
 const EMPLOYER_ID = APP_URL + '/#employer'
 
@@ -23,6 +25,8 @@ export function Meta({
     pageType = 'WebPage',
     breadcrumbs = [],
     entities = [],
+    person = {},
+    mainEntity,
     noIndex,
 }: {
     url?: string
@@ -33,9 +37,12 @@ export function Meta({
     pageType?: 'WebPage' | 'AboutPage' | 'ProfilePage' | 'CollectionPage' | 'ContactPage'
     breadcrumbs?: Breadcrumb[]
     entities?: Record<string, unknown>[]
+    person?: Record<string, unknown>
+    mainEntity?: Record<string, unknown>
     noIndex?: boolean
 }) {
     const canonical = APP_URL + url
+    const pageMainEntity = mainEntity ?? (pageType === 'ProfilePage' || pageType === 'ContactPage' ? { '@id': PERSON_ID } : undefined)
 
     const structuredData = {
         '@context': 'https://schema.org',
@@ -55,6 +62,14 @@ export function Meta({
                 },
                 worksFor: { '@id': EMPLOYER_ID },
                 knowsAbout: ['Laravel', 'React', 'PHP', 'Next.js', 'WordPress', 'Drupal', 'AWS'],
+                knowsLanguage: ['en', 'it'],
+                contactPoint: {
+                    '@type': 'ContactPoint',
+                    contactType: 'freelance enquiries',
+                    url: APP_URL + contact().url,
+                    availableLanguage: ['English', 'Italian'],
+                },
+                ...person,
             },
             {
                 '@type': 'Organization',
@@ -78,7 +93,7 @@ export function Meta({
                 description,
                 inLanguage: 'en-GB',
                 isPartOf: { '@id': WEBSITE_ID },
-                ...(pageType === 'ProfilePage' ? { mainEntity: { '@id': PERSON_ID } } : { about: { '@id': PERSON_ID } }),
+                ...(pageMainEntity ? { mainEntity: pageMainEntity } : { about: { '@id': PERSON_ID } }),
                 ...(breadcrumbs.length > 0 ? { breadcrumb: { '@id': canonical + '#breadcrumb' } } : {}),
             },
             ...(breadcrumbs.length > 0
@@ -118,7 +133,7 @@ export function Meta({
 
             {noIndex && <meta name="robots" content="noindex" />}
 
-            <script type="application/ld+json">{JSON.stringify(structuredData)}</script>
+            {!noIndex && <script type="application/ld+json">{JSON.stringify(structuredData)}</script>}
         </Head>
     )
 }

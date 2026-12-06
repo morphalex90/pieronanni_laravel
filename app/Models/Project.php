@@ -24,6 +24,7 @@ final class Project extends Model implements HasMedia
     /**
      * Descriptions shorter than this are too thin to be worth indexing as a
      * standalone page, so those project pages are noindexed and left out of the sitemap.
+     * Projects hidden from the CV are never indexed, whatever their length.
      */
     public const MIN_INDEXABLE_WORDS = 50;
 
@@ -62,11 +63,43 @@ final class Project extends Model implements HasMedia
     }
 
     /**
-     * Whether the description carries enough content for the project page to be indexed.
+     * Whether the project page should be indexed: the project is shown in the CV and its
+     * description carries enough content to stand on its own.
      */
     public function isIndexable(): bool
     {
-        return str_word_count(strip_tags((string) $this->description)) >= self::MIN_INDEXABLE_WORDS;
+        return $this->is_visible_in_cv
+            && str_word_count(strip_tags((string) $this->description)) >= self::MIN_INDEXABLE_WORDS;
+    }
+
+    /**
+     * The project listed just before this one on the projects page (newest first), i.e. the next newer one.
+     */
+    public function previousProject(): ?self
+    {
+        return self::query()
+            ->select('title', 'slug')
+            ->where(fn ($query) => $query
+                ->where('published_at', '>', $this->published_at)
+                ->orWhere(fn ($query) => $query->where('published_at', $this->published_at)->where('id', '>', $this->id)))
+            ->orderBy('published_at')
+            ->orderBy('id')
+            ->first();
+    }
+
+    /**
+     * The project listed just after this one on the projects page (newest first), i.e. the next older one.
+     */
+    public function nextProject(): ?self
+    {
+        return self::query()
+            ->select('title', 'slug')
+            ->where(fn ($query) => $query
+                ->where('published_at', '<', $this->published_at)
+                ->orWhere(fn ($query) => $query->where('published_at', $this->published_at)->where('id', '<', $this->id)))
+            ->orderByDesc('published_at')
+            ->orderByDesc('id')
+            ->first();
     }
 
     /**

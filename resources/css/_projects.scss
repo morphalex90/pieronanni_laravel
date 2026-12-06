@@ -1,134 +1,298 @@
-.projects {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 30px;
-    justify-content: center;
+@use 'mixins';
 
-    &__single {
-        display: block;
-        appearance: none;
-        border: none;
-        font: inherit;
-        color: inherit;
-        text-align: center;
-        cursor: pointer;
+// `main` clips its overflow with `hidden`, which makes it a scroll container and stops the toolbar from sticking.
+.page-projects main {
+    overflow: clip;
+}
 
-        width: 100%;
-        max-width: 100%;
-        position: relative;
+.page-projects main :is(a, button):focus-visible {
+    @include mixins.focus-ring;
+}
 
-        padding: 30px 0 0;
-        background: #000;
-        border-top-left-radius: 0.4rem;
-        border-top-right-radius: 0.4rem;
-        transition: box-shadow 0.4s;
+// Solid black, not glass: the sticky toolbar slides over the cards, and anything showing through dropped the active
+// filter's pink text to 6.69:1, under the 7:1 WCAG AAA ratio.
+.projects-toolbar {
+    background-color: #000;
+    border: 1px solid rgba(255, 20, 147, 0.5);
+    border-radius: 12px;
+    padding: 8px 12px;
+    margin-bottom: 30px;
 
-        box-shadow: 0 0 10px 1px rgb(255 255 255 / 15%);
+    // Pinned under the fixed header on wider screens only; on phones it would take up too much of the screen.
+    @media only screen and (min-width: 768px) {
+        position: sticky;
+        top: 70px;
+        z-index: 5;
+    }
 
-        @media only screen and (min-width: 576px) {
-            max-width: calc(50% - 15px);
-        }
+    &__row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px 16px;
+        margin-top: 6px;
+        padding-top: 6px;
+        border-top: 1px solid rgba(255, 255, 255, 0.15);
+    }
 
-        @media only screen and (min-width: 768px) {
-            max-width: calc(33% - 18px);
-        }
+    &__summary {
+        margin: 0;
+        font-size: 13px;
+        color: #e6e6e6;
+    }
 
-        @media only screen and (min-width: 992px) {
-            max-width: calc(25% - 22.5px);
-        }
+    &__grouping {
+        display: flex;
+        border: 1px solid #ff1493;
+        border-radius: 999px;
+        overflow: hidden;
 
-        &:hover {
-            box-shadow: 0 0 10px 1px rgb(255 20 147 / 35%);
-
-            .projects__single__image img {
-                transform: translate(0px, -340px);
-                transition: all 5s linear;
-            }
-        }
-
-        &::before {
-            content: ' ';
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 30px;
-            z-index: -1;
-            border-top-left-radius: 0.4rem;
-            border-top-right-radius: 0.4rem;
-        }
-
-        &::after {
-            content: ' ';
-            position: absolute;
-            width: 4px;
-            height: 4px;
-            top: 15px;
-            left: 15px;
-            border-radius: 50%;
-            box-shadow:
-                0 0 0 2px #ff3b46,
-                15px 0 0 0 #ffc100,
-                30px 0 0 2px #007505,
-                15px 0 0 0 #ffc100,
-                15px 0 0 2px #ffc100;
-            background: #ff3b46;
-        }
-
-        &__image {
-            display: block;
-            overflow: hidden;
-            max-height: 200px;
-            background: transparent;
-
-            img {
-                transform: translate(0px, 0px);
-                transition: all 1s linear;
-                width: 100%;
-            }
-        }
-
-        &__content {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            text-align: center;
-            cursor: pointer;
-        }
-
-        &__title {
-            display: block;
+        button {
+            appearance: none;
+            border: none;
+            background: none;
+            font: inherit;
+            font-size: 13px;
             color: #fff;
-            text-transform: uppercase;
-            font-size: 12px;
-            padding: 10px 40px 10px 56px;
+            min-height: 44px;
+            padding: 0 14px;
             cursor: pointer;
-        }
+            transition: background-color 0.3s;
 
-        &__tech {
-            position: absolute;
-            top: 2.5px;
-            right: 10px;
+            & + button {
+                border-left: 1px solid rgba(255, 20, 147, 0.5);
+            }
 
-            svg {
-                margin-right: 5px;
-                height: 20px;
-                width: 20px;
+            &:hover {
+                background-color: rgba(255, 20, 147, 0.2);
+            }
 
-                &:last-child {
-                    margin-right: 0;
-                }
+            // Black on #ff5cad is 7.38:1 (WCAG AAA); white on brand #ff1493 would only reach 3.64:1.
+            &.is-active {
+                background-color: #ff5cad;
+                color: #000;
+            }
 
-                path {
-                    fill: #ff1493;
-                }
+            &:focus-visible {
+                outline-offset: -4px;
             }
         }
     }
 }
 
-.jobs {
-    margin-bottom: 50px;
+.projects-section {
+    margin-bottom: 40px;
+
+    &__header {
+        @include mixins.glass-backing;
+        display: inline-flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px 16px;
+        min-height: 44px;
+        margin-bottom: 14px;
+        padding: 0 12px;
+        border-radius: 12px;
+    }
+
+    // Headings sit outside the cards, so they carry their own backing for contrast over the grid.
+    &__heading {
+        margin: 0;
+        font-size: 16px;
+        text-align: left;
+    }
+
+    &__count {
+        font-weight: 400;
+        color: #ccc;
+    }
+
+    &__link {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        font-size: 13px;
+        text-decoration: underline;
+        text-decoration-color: rgba(255, 255, 255, 0.4);
+        text-underline-offset: 3px;
+    }
+
+    &__toggle {
+        @include mixins.glass-backing;
+        appearance: none;
+        display: block;
+        margin: 20px auto 0;
+        min-height: 44px;
+        padding: 0 20px;
+        border: 1px solid #ff1493;
+        border-radius: 999px;
+        font: inherit;
+        font-size: 13px;
+        color: #fff;
+        cursor: pointer;
+        transition: background-color 0.3s;
+
+        &:hover {
+            background-color: rgba(255, 20, 147, 0.25);
+        }
+    }
+}
+
+// Left-aligned so an incomplete last row lines up with the rows above it.
+.projects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
+    gap: 20px;
+}
+
+.project-card {
+    @include mixins.glass-card;
+    --image-height: 200px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transition:
+        box-shadow 0.4s,
+        border-color 0.4s;
+
+    &:hover,
+    &:focus-within {
+        box-shadow: 0 0 24px rgba(255, 20, 147, 0.45);
+    }
+
+    // A browser-window frame: a dark bar with three dots above the screenshot.
+    &__image {
+        position: relative;
+        height: calc(var(--image-height) + 26px);
+        padding-top: 26px;
+        overflow: hidden;
+        background-color: #111;
+        border-bottom: 1px solid rgba(255, 20, 147, 0.5);
+
+        img {
+            display: block;
+            width: 100%;
+            height: auto;
+            min-height: var(--image-height);
+            object-fit: cover;
+            object-position: top;
+            transition: transform 1s linear;
+        }
+    }
+
+    &__dots {
+        position: absolute;
+        top: 11px;
+        left: 14px;
+        width: 4px;
+        height: 4px;
+        border-radius: 50%;
+        background: #ff3b46;
+        box-shadow:
+            0 0 0 2px #ff3b46,
+            14px 0 0 2px #ffc100,
+            28px 0 0 2px #00a307;
+    }
+
+    // Slowly scroll the (tall) screenshot on hover, like browsing the site. Reduced motion skips the tween.
+    &:hover &__image img {
+        transform: translateY(min(0px, calc(-100% + var(--image-height))));
+        transition-duration: 5s;
+    }
+
+    &__body {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        flex: 1;
+        padding: 14px 16px 16px;
+    }
+
+    &__title {
+        margin: 0;
+        font-size: 15px;
+        line-height: 1.35;
+
+        // The title link stretches over the whole card, so the full card is clickable with a single link.
+        a {
+            color: #fff;
+
+            &::after {
+                content: '';
+                position: absolute;
+                inset: 0;
+                border-radius: 12px;
+            }
+
+            &:focus-visible {
+                outline: none;
+
+                &::after {
+                    @include mixins.focus-ring;
+                    outline-offset: -3px;
+                }
+            }
+        }
+    }
+
+    &:hover &__title a {
+        color: #ff5cad;
+    }
+
+    &__meta {
+        margin: 0;
+        font-size: 12px;
+        color: #ccc;
+    }
+
+    &__summary {
+        margin: 0;
+        font-size: 13px;
+        line-height: 1.5;
+        color: #e6e6e6;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    &__tech {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        list-style: none;
+        margin: auto 0 0;
+        padding: 6px 0 0;
+
+        li {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 2px 10px 2px 7px;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            border-radius: 999px;
+            font-size: 12px;
+        }
+
+        span {
+            display: inline-flex;
+        }
+
+        svg {
+            width: 14px;
+            height: 14px;
+
+            path {
+                fill: #ff5cad;
+            }
+        }
+    }
+}
+
+.page-projects .text-center:not(h1) {
+    @include mixins.glass-backing;
+    padding: 12px;
+    border-radius: 12px;
 }

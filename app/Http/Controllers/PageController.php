@@ -21,8 +21,8 @@ final class PageController extends Controller
 
     public function about(): Response
     {
-        $jobs = Cache::remember(PurgeCache::key(PurgeCache::JOBS), PurgeCache::TTL, function () {
-            return Job::query()->orderBy('started_at', 'desc')->get();
+        $jobs = Cache::remember(PurgeCache::key(PurgeCache::JOBS_WITH_PROJECTS_TECHNOLOGIES), PurgeCache::TTL, function () {
+            return Job::query()->with('projects.technologies')->orderBy('started_at', 'desc')->get();
         });
 
         return Inertia::render('about', ['jobs' => $jobs]);
@@ -48,6 +48,8 @@ final class PageController extends Controller
         return Inertia::render('project', [
             'project' => $project,
             'isIndexable' => $project->isIndexable(),
+            'previousProject' => $project->previousProject(),
+            'nextProject' => $project->nextProject(),
         ]);
     }
 

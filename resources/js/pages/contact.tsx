@@ -14,10 +14,20 @@ import { store } from '@/routes/contact'
 import type { SharedData } from '@/types'
 
 const ANIMATION_DURATION = 0.3
-const ANIMATION_DELAYS = [0, 0.2, 0.4] as const
+const ANIMATION_DELAYS = [0, 0.2] as const
 const SPOTIFY_URL = 'https://open.spotify.com/embed/playlist/3SjvhmS9oUWxUZehcyhYrT?utm_source=generator&theme=1'
 const SPOTIFY_IFRAME_HEIGHT = 380
 const RECAPTCHA_ACTION = 'contact'
+const NAME_MAX_LENGTH = 255
+const EMAIL_MAX_LENGTH = 255
+const MESSAGE_MAX_LENGTH = 1000
+// Field names in visual order, mapped to their input ids, so focus lands on the topmost error.
+const FIELD_IDS: Record<string, string> = {
+    name: 'field_name',
+    email: 'field_email',
+    message: 'field_message',
+    privacy: 'privacy',
+}
 
 const motionVariants = {
     initial: { y: 10, opacity: 0 },
@@ -34,32 +44,48 @@ export default function Contact() {
     const formRef = useRef<FormComponentRef>(null)
     const recaptchaTokenRef = useRef('')
     const [recaptchaError, setRecaptchaError] = useState('')
+    const [isSubmitting, setIsSubmitting] = useState(false)
+    const [messageLength, setMessageLength] = useState(0)
 
     // The token is fetched asynchronously, which the <Form> submit event
     // cannot await, so the button drives the submission itself: validate the
     // fields natively, resolve a fresh token, then submit programmatically.
+    // `isSubmitting` covers the token round-trip and the request itself. The button
+    // uses aria-disabled rather than disabled, so it keeps keyboard focus meanwhile.
     const submitWithRecaptcha = useCallback(
         async (event: MouseEvent<HTMLButtonElement>) => {
+            event.preventDefault()
+
             const formElement = event.currentTarget.form
 
-            if (formElement && !formElement.reportValidity()) {
+            if (isSubmitting || (formElement && !formElement.reportValidity())) {
                 return
             }
 
+            setIsSubmitting(true)
             setRecaptchaError('')
 
             try {
                 recaptchaTokenRef.current = await executeRecaptcha()
             } catch {
                 setRecaptchaError('The captcha could not be loaded. Please refresh the page and try again.')
+                setIsSubmitting(false)
 
                 return
             }
 
             formRef.current?.submit()
         },
-        [executeRecaptcha],
+        [executeRecaptcha, isSubmitting],
     )
+
+    const focusFirstInvalidField = useCallback((errors: Record<string, string>) => {
+        const firstInvalidField = Object.keys(FIELD_IDS).find((field) => errors[field])
+
+        if (firstInvalidField) {
+            document.getElementById(FIELD_IDS[firstInvalidField])?.focus()
+        }
+    }, [])
 
     return (
         <Layout className="contact">
@@ -74,40 +100,33 @@ export default function Contact() {
                 ]}
             />
 
-            <h1 className="text-center">Contact Piero Nanni, Laravel &amp; React developer in London</h1>
+            <h1 className="text-center">Get in touch</h1>
+            <p className="contact__subtitle text-center">Piero Nanni, Laravel &amp; React developer in London</p>
 
             <div className="d-flex">
                 <m.div
+                    className="contact__main"
                     initial={motionVariants.initial}
                     animate={motionVariants.animate}
                     transition={{ duration: ANIMATION_DURATION, delay: ANIMATION_DELAYS[0] }}
                 >
-                    <p>While you&#39;ll be waiting for an answer, treat yourself with some good music from my personal playlist</p>
-                    <p>Looking forward to hearing from you and have a wonderful {currentDay}!</p>
-                </m.div>
+                    <p>
+                        Have a project in mind, need help with an existing Laravel or React app, or just want to say hello? Tell me what you&#39;re
+                        working on, your timeline and, if you have one, a rough budget. I usually reply within a couple of working days.
+                    </p>
 
-                <m.div
-                    initial={motionVariants.initial}
-                    animate={motionVariants.animate}
-                    transition={{ duration: ANIMATION_DURATION, delay: ANIMATION_DELAYS[1] }}
-                >
-                    <SpotifyEmbed src={SPOTIFY_URL} height={SPOTIFY_IFRAME_HEIGHT} />
-                </m.div>
-
-                <m.div
-                    initial={motionVariants.initial}
-                    animate={motionVariants.animate}
-                    transition={{ duration: ANIMATION_DURATION, delay: ANIMATION_DELAYS[2] }}
-                >
                     <Form
                         {...store.form()}
                         ref={formRef}
                         resetOnSuccess
                         options={{ preserveScroll: true }}
                         transform={(data) => ({ ...data, recaptcha_token: recaptchaTokenRef.current })}
+                        onSuccess={() => setMessageLength(0)}
+                        onError={focusFirstInvalidField}
+                        onFinish={() => setIsSubmitting(false)}
                         className="form"
                     >
-                        {({ processing, errors, recentlySuccessful }) => (
+                        {({ processing, errors, wasSuccessful }) => (
                             <>
                                 <div className="d-flex">
                                     <div className="form__field">
@@ -118,6 +137,7 @@ export default function Contact() {
                                             type="text"
                                             placeholder="John Doe"
                                             autoComplete="name"
+                                            maxLength={NAME_MAX_LENGTH}
                                             aria-invalid={errors.name ? true : undefined}
                                             aria-describedby={errors.name ? 'field_name_error' : undefined}
                                             required
@@ -133,6 +153,7 @@ export default function Contact() {
                                             type="email"
                                             placeholder="john@doe.com"
                                             autoComplete="email"
+                                            maxLength={EMAIL_MAX_LENGTH}
                                             aria-invalid={errors.email ? true : undefined}
                                             aria-describedby={errors.email ? 'field_email_error' : undefined}
                                             required
@@ -146,11 +167,18 @@ export default function Contact() {
                                     <textarea
                                         name="message"
                                         id="field_message"
-                                        placeholder="Write me anything you want"
+                                        placeholder="Tell me about your project…"
+                                        maxLength={MESSAGE_MAX_LENGTH}
+                                        onChange={(event) => setMessageLength(event.currentTarget.value.length)}
                                         aria-invalid={errors.message ? true : undefined}
-                                        aria-describedby={errors.message ? 'field_message_error' : undefined}
+                                        aria-describedby={['field_message_counter', errors.message ? 'field_message_error' : null]
+                                            .filter(Boolean)
+                                            .join(' ')}
                                         required
                                     />
+                                    <p id="field_message_counter" className="form__counter">
+                                        {messageLength} / {MESSAGE_MAX_LENGTH} characters
+                                    </p>
                                     <InputError id="field_message_error" className="mt-2" message={errors.message} />
                                 </div>
 
@@ -172,8 +200,8 @@ export default function Contact() {
                                         <InputError id="privacy_error" className="mt-2" message={errors.privacy} />
                                     </div>
 
-                                    <button className="button" type="submit" onClick={submitWithRecaptcha} disabled={processing}>
-                                        {processing ? 'Sending' : 'Send'}
+                                    <button className="button" type="submit" onClick={submitWithRecaptcha} aria-disabled={processing || isSubmitting}>
+                                        {processing || isSubmitting ? 'Sending…' : 'Send'}
                                     </button>
                                 </div>
 
@@ -194,13 +222,30 @@ export default function Contact() {
 
                                 {/* Always mounted: an aria-live region that only appears once the
                                     message does is usually missed by screen readers. */}
-                                <p aria-live="polite" className="contact__flash">
-                                    {recentlySuccessful ? flash.success || flash.error : ''}
+                                <p aria-live="polite" className="contact__flash contact__flash--success">
+                                    {wasSuccessful && !flash.error ? flash.success : ''}
                                 </p>
+
+                                {wasSuccessful && flash.error ? (
+                                    <p role="alert" className="contact__flash contact__flash--error">
+                                        {flash.error}
+                                    </p>
+                                ) : null}
                             </>
                         )}
                     </Form>
                 </m.div>
+
+                <m.aside
+                    className="contact__aside"
+                    initial={motionVariants.initial}
+                    animate={motionVariants.animate}
+                    transition={{ duration: ANIMATION_DURATION, delay: ANIMATION_DELAYS[1] }}
+                >
+                    <p>While you wait for my reply, treat yourself to some good music from my personal playlist.</p>
+                    <SpotifyEmbed src={SPOTIFY_URL} height={SPOTIFY_IFRAME_HEIGHT} title="Piero's personal Spotify playlist" />
+                    <p>Looking forward to hearing from you, and have a wonderful {currentDay}!</p>
+                </m.aside>
             </div>
         </Layout>
     )
