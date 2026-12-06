@@ -1,7 +1,12 @@
 @use 'about';
 
 .timeline {
+    // Sits on the page, not on a card, so it needs its own backing to stay readable over the grid.
     > h2 {
+        @include about.about-backing;
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: 999px;
         margin-bottom: 16px;
         font-size: 12px;
         text-transform: uppercase;
@@ -72,19 +77,25 @@
         }
     }
 
+    // The dates sit beside the card, over the grid, so they get their own dark backing too.
     &__when {
+        @include about.about-backing;
         display: flex;
         flex-wrap: wrap;
         align-items: baseline;
         column-gap: 8px;
+        width: fit-content;
         margin-bottom: 8px;
+        padding: 4px 10px;
+        border-radius: 8px;
 
         @media only screen and (min-width: 768px) {
             flex-direction: column;
             align-items: flex-end;
+            justify-self: end;
+            align-self: start;
             text-align: right;
             margin-bottom: 0;
-            padding-top: 2px;
         }
     }
 
@@ -170,7 +181,8 @@
             height: 7px;
             border-radius: 50%;
             background-color: #ff1493;
-            animation: timeline-pulse 1.6s ease-in-out infinite;
+            // Three pulses (4.8s) then rest: WCAG 2.2.2 only allows blinking past 5s if users can pause it.
+            animation: timeline-pulse 1.6s ease-in-out 3;
         }
     }
 

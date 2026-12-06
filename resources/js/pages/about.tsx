@@ -36,21 +36,29 @@ const countJobMonths = (job: JobType, today: Date): number => {
     return end - start + 1
 }
 
-const formatDuration = (totalMonths: number): string => {
+/**
+ * "3 yrs 7 mos" for display, or "3 years 7 months" when spelled out for screen readers.
+ */
+const formatDuration = (totalMonths: number, spelledOut = false): string => {
     const years = Math.floor(totalMonths / 12)
     const months = totalMonths % 12
     const parts = []
 
     if (years > 0) {
-        parts.push(`${years} ${years === 1 ? 'yr' : 'yrs'}`)
+        parts.push(`${years} ${spelledOut ? 'year' : 'yr'}${years === 1 ? '' : 's'}`)
     }
 
     if (months > 0 || years === 0) {
-        parts.push(`${months} ${months === 1 ? 'mo' : 'mos'}`)
+        parts.push(`${months} ${spelledOut ? 'month' : 'mo'}${months === 1 ? '' : 's'}`)
     }
 
     return parts.join(' ')
 }
+
+/**
+ * Announces that a link opens a new tab (WCAG 3.2.5) and keeps its name distinct from same-text internal links.
+ */
+const NewTabNotice = () => <span className="sr-only"> (opens in a new tab)</span>
 
 const uniqueTechnologies = (job: JobType): TechnologyType[] => {
     const technologies = new Map<number, TechnologyType>()
@@ -108,12 +116,14 @@ const ProfileCard = ({ jobs, today }: ProfileCardProps) => {
                     <span aria-hidden="true">⌥</span>{' '}
                     <a href="https://github.com/morphalex90" target="_blank" rel="me noreferrer" title="GitHub">
                         github.com/morphalex90
+                        <NewTabNotice />
                     </a>
                 </li>
                 <li>
                     <span aria-hidden="true">in</span>{' '}
                     <a href="https://www.linkedin.com/in/piero-nanni-87407193" target="_blank" rel="me noopener noreferrer" title="LinkedIn">
                         linkedin.com/in/piero-nanni
+                        <NewTabNotice />
                     </a>
                 </li>
             </ul>
@@ -156,14 +166,17 @@ const TimelineItem = ({ job, today }: TimelineItemProps) => {
     return (
         <li className={`timeline__item${isCurrent ? ' --current' : ''}`}>
             <div className="timeline__when">
-                <span className="timeline__years">
+                <span className="timeline__years" aria-hidden="true">
                     {job.started_at.substring(0, 4)} – {isCurrent ? 'Now' : job.ended_at?.substring(0, 4)}
                 </span>
                 <span className="timeline__range">
                     <time dateTime={job.started_at.substring(0, 7)}>{formatMonth(job.started_at)}</time> –{' '}
                     {isCurrent ? 'Present' : <time dateTime={job.ended_at?.substring(0, 7)}>{formatMonth(job.ended_at as string)}</time>}
                 </span>
-                <span className="timeline__duration">{formatDuration(countJobMonths(job, today))}</span>
+                <span className="timeline__duration">
+                    <span aria-hidden="true">{formatDuration(countJobMonths(job, today))}</span>
+                    <span className="sr-only">, {formatDuration(countJobMonths(job, today), true)}</span>
+                </span>
             </div>
 
             <div className="timeline__card">
@@ -173,6 +186,7 @@ const TimelineItem = ({ job, today }: TimelineItemProps) => {
                 <p className="timeline__company">
                     <a href={job.company.url} target="_blank" rel="noreferrer">
                         {job.company.name}
+                        <NewTabNotice />
                     </a>{' '}
                     · {job.location}
                 </p>
@@ -203,8 +217,8 @@ const TimelineItem = ({ job, today }: TimelineItemProps) => {
                             ))}
                             {hiddenProjectCount > 0 && (
                                 <li className="--more">
-                                    <Link href={projectsPage().url} aria-label={`See ${hiddenProjectCount} more projects`}>
-                                        +{hiddenProjectCount} more
+                                    <Link href={projectsPage().url}>
+                                        +{hiddenProjectCount} more<span className="sr-only"> projects</span>
                                     </Link>
                                 </li>
                             )}
