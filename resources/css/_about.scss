@@ -1,0 +1,133 @@
+@mixin about-card {
+    background-color: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(6px);
+    border: 1px solid #ff1493;
+    border-radius: 12px;
+    box-shadow: 0 0 24px rgba(255, 20, 147, 0.15);
+}
+
+.about main {
+    overflow: clip;
+}
+
+.about {
+    &__intro {
+        max-width: 100ch;
+        margin: 0 auto 30px;
+        line-height: 1.7;
+        color: #e6e6e6;
+        text-align: center;
+    }
+
+    &__layout {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+        margin-bottom: 40px;
+
+        @media only screen and (min-width: 1024px) {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            align-items: start;
+            gap: 32px;
+        }
+    }
+
+    &__sidebar {
+        @media only screen and (min-width: 1024px) {
+            position: sticky;
+            top: 80px;
+        }
+    }
+
+    &__profile {
+        @include about-card;
+        padding: 20px;
+
+        h2 {
+            margin-bottom: 4px;
+            font-size: 20px;
+        }
+
+        h3 {
+            margin: 0 0 8px;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #ff5cad;
+        }
+    }
+
+    &__role {
+        margin-bottom: 16px;
+        color: #ccc;
+    }
+
+    &__links {
+        list-style: none;
+        margin: 0 0 20px;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        word-break: break-word;
+
+        span {
+            display: inline-block;
+            width: 18px;
+            color: #ff5cad;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        a {
+            text-decoration: underline;
+            text-decoration-color: rgba(255, 255, 255, 0.4);
+            text-underline-offset: 3px;
+        }
+    }
+
+    &__stats {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+        margin: 0 0 20px;
+        padding: 16px 0;
+        border-top: 1px solid rgba(255, 255, 255, 0.15);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+        text-align: center;
+
+        div {
+            display: flex;
+            flex-direction: column-reverse;
+        }
+
+        dt {
+            font-size: 11px;
+            color: #ccc;
+        }
+
+        dd {
+            margin: 0;
+            font-size: 24px;
+            font-weight: 700;
+            color: #ff5cad;
+        }
+    }
+
+    &__stack ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+
+        li {
+            padding: 2px 10px;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            border-radius: 999px;
+            font-size: 12px;
+        }
+    }
+}

@@ -1,104 +1,223 @@
 import { Link } from '@inertiajs/react'
 import { m } from 'framer-motion'
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import Markdown from 'react-markdown'
 import { Meta } from '@/components/meta'
 import { Layout } from '@/layouts/layout'
 import '../../css/_timeline.scss'
-import { about, home } from '@/routes'
-import type { JobType } from '@/types'
+import { about, contact, home, projects as projectsPage } from '@/routes'
+import { show as showProject } from '@/routes/projects'
+import type { JobType, TechnologyType } from '@/types'
 
-const START_YEAR = 2011
+const PROJECTS_PREVIEW_LIMIT = 6
 
-const generateYears = (from: number, to: number): number[] => Array.from({ length: to - from + 1 }, (_, i) => from + i)
+/**
+ * Technology keys shown in the profile card's main stack, in display order.
+ */
+const MAIN_STACK_KEYS = ['laravel', 'react', 'wordpress', 'next.js', 'drupal']
 
-const getJobDateRange = (startDate: string, endDate: string | null, currentYear: number) => {
-    const startYear = parseInt(startDate.substring(0, 4))
-    const endYear = endDate ? parseInt(endDate.substring(0, 4)) : currentYear
+/**
+ * Dates arrive as "YYYY-MM-DD" and are parsed as UTC, so format them in UTC to avoid showing the previous month west of Greenwich.
+ */
+const formatMonth = (date: string): string => new Date(date).toLocaleDateString('en-GB', { year: 'numeric', month: 'short', timeZone: 'UTC' })
 
-    return { startYear, endYear }
+const toMonthCount = (year: number, month: number): number => year * 12 + month
+
+/**
+ * Calendar months covered by the job, counting both the first and the last month (e.g. Jan 2024 - Dec 2026 is 3 yrs).
+ * Current jobs have a null (or empty) end date and run up to today.
+ */
+const countJobMonths = (job: JobType, today: Date): number => {
+    const start = toMonthCount(parseInt(job.started_at.substring(0, 4)), parseInt(job.started_at.substring(5, 7)))
+    const end = job.ended_at
+        ? toMonthCount(parseInt(job.ended_at.substring(0, 4)), parseInt(job.ended_at.substring(5, 7)))
+        : toMonthCount(today.getFullYear(), today.getMonth() + 1)
+
+    return end - start + 1
 }
 
-const formatJobDate = (date: string, endDate: string | null): string => {
-    const startFormatted = new Date(date).toLocaleDateString('en-GB', {
-        year: 'numeric',
-        month: 'long',
-    })
+const formatDuration = (totalMonths: number): string => {
+    const years = Math.floor(totalMonths / 12)
+    const months = totalMonths % 12
+    const parts = []
 
-    if (!endDate) {
-        return `${startFormatted} - Present`
+    if (years > 0) {
+        parts.push(`${years} ${years === 1 ? 'yr' : 'yrs'}`)
     }
 
-    const endFormatted = new Date(endDate).toLocaleDateString('en-GB', {
-        year: 'numeric',
-        month: 'long',
-    })
+    if (months > 0 || years === 0) {
+        parts.push(`${months} ${months === 1 ? 'mo' : 'mos'}`)
+    }
 
-    return `${startFormatted} - ${endFormatted}`
+    return parts.join(' ')
 }
 
-interface TimelineJobItemProps {
-    job: JobType
-    isActive: boolean
-    startYear: number
-    totalYears: number
-    currentYear: number
-    onSelect: (jobId: number) => void
+const uniqueTechnologies = (job: JobType): TechnologyType[] => {
+    const technologies = new Map<number, TechnologyType>()
+
+    job.projects?.forEach((project) => project.technologies?.forEach((technology) => technologies.set(technology.id, technology)))
+
+    return [...technologies.values()].sort((a, b) => a.name.localeCompare(b.name))
 }
 
-const TimelineJobItem = ({ job, isActive, startYear, totalYears, currentYear, onSelect }: TimelineJobItemProps) => {
-    const { startYear: jobStartYear, endYear } = getJobDateRange(job.started_at, job.ended_at, currentYear)
-    const marginLeft = jobStartYear - startYear
-    const width = endYear - jobStartYear + 1
+/**
+ * The main stack technologies used in at least one project, in MAIN_STACK_KEYS order.
+ */
+const getMainStack = (jobs: JobType[]): TechnologyType[] => {
+    const usedTechnologies = new Map<string, TechnologyType>()
 
-    const customProperties: React.CSSProperties = {
-        '--unit-margin-left': marginLeft,
-        '--unit-width': width,
-        '--tot-years': totalYears,
-    } as React.CSSProperties
+    jobs.forEach((job) =>
+        job.projects?.forEach((project) => project.technologies?.forEach((technology) => usedTechnologies.set(technology.key, technology))),
+    )
+
+    return MAIN_STACK_KEYS.flatMap((key) => usedTechnologies.get(key) ?? [])
+}
+
+interface ProfileCardProps {
+    jobs: JobType[]
+    today: Date
+}
+
+const ProfileCard = ({ jobs, today }: ProfileCardProps) => {
+    const firstYear = jobs.reduce((earliest, job) => Math.min(earliest, parseInt(job.started_at.substring(0, 4))), today.getFullYear())
+    const projectCount = jobs.reduce((total, job) => total + (job.projects?.length ?? 0), 0)
+    const mainStack = getMainStack(jobs)
+
+    const stats = [
+        { value: `${today.getFullYear() - firstYear}+`, label: 'years coding' },
+        { value: jobs.length, label: 'roles' },
+        { value: `${projectCount}`, label: 'projects' },
+    ]
 
     return (
-        <button
-            type="button"
-            className={isActive ? '--active' : ''}
-            style={customProperties}
-            onClick={() => onSelect(job.id)}
-            aria-pressed={isActive}
-        >
-            {job.company.name}
-        </button>
+        <aside className="about__profile" aria-label="Profile">
+            <h2>Piero Nanni</h2>
+            <p className="about__role">Full-stack developer · Laravel &amp; React</p>
+
+            <ul className="about__links">
+                <li>
+                    <span aria-hidden="true">⌖</span> London, UK
+                </li>
+                <li>
+                    <span aria-hidden="true">✉</span>{' '}
+                    <Link href={contact().url} title="Contact me">
+                        piero.nanni@gmail.com
+                    </Link>
+                </li>
+                <li>
+                    <span aria-hidden="true">⌥</span>{' '}
+                    <a href="https://github.com/morphalex90" target="_blank" rel="me noreferrer" title="GitHub">
+                        github.com/morphalex90
+                    </a>
+                </li>
+                <li>
+                    <span aria-hidden="true">in</span>{' '}
+                    <a href="https://www.linkedin.com/in/piero-nanni-87407193" target="_blank" rel="me noopener noreferrer" title="LinkedIn">
+                        linkedin.com/in/piero-nanni
+                    </a>
+                </li>
+            </ul>
+
+            <dl className="about__stats">
+                {stats.map((stat) => (
+                    <div key={stat.label}>
+                        <dt>{stat.label}</dt>
+                        <dd>{stat.value}</dd>
+                    </div>
+                ))}
+            </dl>
+
+            {mainStack.length > 0 && (
+                <div className="about__stack">
+                    <h3>Main stack</h3>
+                    <ul>
+                        {mainStack.map((technology) => (
+                            <li key={technology.id}>{technology.name}</li>
+                        ))}
+                    </ul>
+                </div>
+            )}
+        </aside>
     )
 }
 
-// Job description component
-interface JobDescriptionProps {
+interface TimelineItemProps {
     job: JobType
-    isActive: boolean
+    today: Date
 }
 
-const JobDescription = ({ job, isActive }: JobDescriptionProps) => (
-    <div className={isActive ? '--active' : ''}>
-        <h3>{job.title}</h3>
-        <div>
-            <i>
-                <a href={job.company.url} target="_blank" rel="noreferrer">
-                    {job.company.name}
-                </a>{' '}
-                - {job.location} ({formatJobDate(job.started_at, job.ended_at)})
-            </i>
-        </div>
-        <br />
-        <div>
-            <Markdown>{job.description}</Markdown>
-        </div>
-    </div>
-)
+const TimelineItem = ({ job, today }: TimelineItemProps) => {
+    const isCurrent = !job.ended_at
+    const technologies = uniqueTechnologies(job)
+    const projects = job.projects ?? []
+    const previewProjects = projects.slice(0, PROJECTS_PREVIEW_LIMIT)
+    const hiddenProjectCount = projects.length - previewProjects.length
+
+    return (
+        <li className={`timeline__item${isCurrent ? ' --current' : ''}`}>
+            <div className="timeline__when">
+                <span className="timeline__years">
+                    {job.started_at.substring(0, 4)} – {isCurrent ? 'Now' : job.ended_at?.substring(0, 4)}
+                </span>
+                <span className="timeline__range">
+                    <time dateTime={job.started_at.substring(0, 7)}>{formatMonth(job.started_at)}</time> –{' '}
+                    {isCurrent ? 'Present' : <time dateTime={job.ended_at?.substring(0, 7)}>{formatMonth(job.ended_at as string)}</time>}
+                </span>
+                <span className="timeline__duration">{formatDuration(countJobMonths(job, today))}</span>
+            </div>
+
+            <div className="timeline__card">
+                <h3>
+                    {job.title} {isCurrent && <span className="timeline__present">Present</span>}
+                </h3>
+                <p className="timeline__company">
+                    <a href={job.company.url} target="_blank" rel="noreferrer">
+                        {job.company.name}
+                    </a>{' '}
+                    · {job.location}
+                </p>
+
+                <div className="timeline__description">
+                    <Markdown>{job.description}</Markdown>
+                </div>
+
+                {technologies.length > 0 && (
+                    <div className="timeline__chips">
+                        <h4>Stack</h4>
+                        <ul>
+                            {technologies.map((technology) => (
+                                <li key={technology.id}>{technology.name}</li>
+                            ))}
+                        </ul>
+                    </div>
+                )}
+
+                {projects.length > 0 && (
+                    <div className="timeline__chips --projects">
+                        <h4>Projects</h4>
+                        <ul>
+                            {previewProjects.map((project) => (
+                                <li key={project.id}>
+                                    <Link href={showProject(project.slug).url}>{project.title}</Link>
+                                </li>
+                            ))}
+                            {hiddenProjectCount > 0 && (
+                                <li className="--more">
+                                    <Link href={projectsPage().url} aria-label={`See ${hiddenProjectCount} more projects`}>
+                                        +{hiddenProjectCount} more
+                                    </Link>
+                                </li>
+                            )}
+                        </ul>
+                    </div>
+                )}
+            </div>
+        </li>
+    )
+}
 
 export default function About({ jobs }: { jobs: JobType[] }) {
-    const [activeJob, setActiveJob] = useState<number>(jobs.length > 0 ? jobs[0].id : 0)
-    const currentYear = useMemo(() => new Date().getFullYear(), [])
-
-    const years = useMemo(() => generateYears(START_YEAR, currentYear), [currentYear])
+    const today = useMemo(() => new Date(), [])
 
     return (
         <Layout className="about">
@@ -115,110 +234,36 @@ export default function About({ jobs }: { jobs: JobType[] }) {
 
             <h1 className="text-center">About Piero Nanni, Laravel &amp; React developer in London</h1>
 
-            <div className="d-flex">
-                <m.section
-                    initial={{ x: -50, opacity: 0 }}
+            <m.p className="about__intro" initial={{ y: 10, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.3, delay: 0.1 }}>
+                I have been building for the web since 2011: first websites and app back-ends for an indie games team in Bologna, then WordPress,
+                Drupal and Magento sites at agencies in Bologna and London, and a Laravel &amp; React music streaming startup. Today I am a backend
+                developer at CACI (formerly Cyber-Duck), working on large Laravel platforms such as Worcester Bosch.
+            </m.p>
+
+            <div className="about__layout">
+                <m.div
+                    className="about__sidebar"
+                    initial={{ x: -30, opacity: 0 }}
                     animate={{ x: 0, opacity: 1 }}
-                    transition={{ duration: 0.3, delay: 0.1 }}
-                    className="about__jobs"
+                    transition={{ duration: 0.3, delay: 0.2 }}
                 >
-                    <p>London</p>
-                    <p>
-                        <Link href="/contact" title="Contact me">
-                            piero.nanni@gmail.com
-                        </Link>
-                    </p>
-                    <p>
-                        <a href="https://github.com/morphalex90" target="_blank" rel="me noreferrer" title="GitHub">
-                            github.com/morphalex90
-                        </a>
-                    </p>
+                    <ProfileCard jobs={jobs} today={today} />
+                </m.div>
 
-                    <div className="timeline">
-                        <h2 className="text-center">Jobs timeline</h2>
+                <m.section
+                    className="timeline"
+                    aria-labelledby="timeline-heading"
+                    initial={{ x: 30, opacity: 0 }}
+                    animate={{ x: 0, opacity: 1 }}
+                    transition={{ duration: 0.3, delay: 0.3 }}
+                >
+                    <h2 id="timeline-heading">Experience</h2>
 
-                        <div className="timeline__jobs">
-                            {jobs.length > 0 &&
-                                jobs.map((job) => (
-                                    <TimelineJobItem
-                                        key={job.id}
-                                        job={job}
-                                        isActive={job.id === activeJob}
-                                        startYear={START_YEAR}
-                                        totalYears={years.length}
-                                        currentYear={currentYear}
-                                        onSelect={setActiveJob}
-                                    />
-                                ))}
-                        </div>
-
-                        <div className="timeline__years">
-                            {years.map((year) => (
-                                <div key={year}>{year}</div>
-                            ))}
-                        </div>
-
-                        <div className="timeline__descriptions">
-                            {jobs.length > 0 && jobs.map((job) => <JobDescription key={job.id} job={job} isActive={job.id === activeJob} />)}
-                        </div>
-                    </div>
-                </m.section>
-
-                <m.section initial={{ x: 50, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ duration: 0.3, delay: 0.3 }}>
-                    <p>
-                        From 2011 to 2015, I was part of an indie team based in Bologna, Italy (
-                        <a
-                            href="https://www.blackravenproduction.com/"
-                            className="t-underline"
-                            target="_blank"
-                            rel="noreferrer"
-                            title="Visit Black Raven"
-                        >
-                            Black Raven
-                        </a>
-                        ). We developed small games and programs for iOS and PC. I was responsible for the design and development of the website and
-                        methods of database connection of the apps. As a secondary role, I also worked as a 3D modeler.
-                        <br />
-                        The years spent as part of this team enhanced my programming skills and developed the dynamics of working with a team. Thanks
-                        to this experience, I have become the programmer I am today.
-                    </p>
-
-                    <p>
-                        In May 2015, I was offered the opportunity to work at a web agency (
-                        <a href="https://www.magicnet.it/" className="t-underline" target="_blank" rel="noreferrer" title="Visit Magic">
-                            Magic
-                        </a>
-                        ), where I was trained on how companies develop websites and e-commerce platforms. During my three years with the company, I
-                        expanded my knowledge of WordPress, Drupal, and Magento.
-                    </p>
-
-                    <p>
-                        In June 2018, I moved to London to expand my knowledge and increase my English language skills.
-                        <br />
-                        After a couple of months I joined Purr, a web agency based in central London. Since starting, there have been many interesting
-                        projects and new ways of building websites that I had never previously explored.
-                    </p>
-
-                    <p>
-                        In May 2022, I joined{' '}
-                        <a href="https://www.soundpickr.com/" className="t-underline" target="_blank" rel="noreferrer" title="Visit Soundpickr">
-                            Soundpickr
-                        </a>{' '}
-                        and started working with Laravel and React to build a music streaming service. Sadly this startup shut down at the end of 2023
-                        because of a lack of funding.
-                    </p>
-
-                    <p>
-                        In January 2024, I joined{' '}
-                        <a href="https://www.cyber-duck.co.uk/" className="t-underline" target="_blank" rel="noreferrer" title="Visit Cyber-Duck">
-                            Cyber-Duck
-                        </a>{' '}
-                        (recently acquired by{' '}
-                        <a href="https://www.caci.co.uk/" className="t-underline" target="_blank" rel="noreferrer" title="Visit CACI">
-                            CACI
-                        </a>
-                        ) as a backend developer, where I still work today on Worcester Bosch, a gigantic Laravel project.
-                    </p>
+                    <ol className="timeline__list">
+                        {jobs.map((job) => (
+                            <TimelineItem key={job.id} job={job} today={today} />
+                        ))}
+                    </ol>
                 </m.section>
             </div>
         </Layout>

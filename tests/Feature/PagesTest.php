@@ -16,9 +16,11 @@ it('renders the homepage', function () {
         ->assertInertia(fn (AssertableInertia $page) => $page->component('welcome'));
 });
 
-it('renders the about page with the jobs, newest first', function () {
+it('renders the about page with the jobs, newest first, including their projects and technologies', function () {
     $older = Job::factory()->create(['started_at' => now()->subYears(3)]);
     $newer = Job::factory()->create(['started_at' => now()->subYear()]);
+    $project = Project::factory()->for($newer)->create();
+    $project->technologies()->attach(Technology::factory()->create(['name' => 'Laravel']));
 
     $this->get(route('about'))
         ->assertOk()
@@ -27,6 +29,9 @@ it('renders the about page with the jobs, newest first', function () {
             ->has('jobs', 2)
             ->where('jobs.0.id', $newer->id)
             ->where('jobs.1.id', $older->id)
+            ->where('jobs.0.projects.0.slug', $project->slug)
+            ->where('jobs.0.projects.0.technologies.0.name', 'Laravel')
+            ->has('jobs.1.projects', 0)
         );
 });
 
