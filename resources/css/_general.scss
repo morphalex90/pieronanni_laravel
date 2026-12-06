@@ -157,8 +157,9 @@ main {
     outline: none;
 }
 
+// Header height plus ~30px, so page titles sit clear of the header's bottom border.
 .content-wrapper {
-    padding-top: 55px;
+    padding-top: 97px;
     flex: 1 1;
 
     .homepage &,
@@ -169,7 +170,16 @@ main {
     @media only screen and (min-width: 768px) {
         // display: flex;
         // min-height: 602px;
-        padding-top: 62px;
+        padding-top: 93px;
+    }
+
+    // The homepage hero already adds its own top spacing.
+    .homepage & {
+        padding-top: 82px;
+
+        @media only screen and (min-width: 768px) {
+            padding-top: 62px;
+        }
     }
 }
 
