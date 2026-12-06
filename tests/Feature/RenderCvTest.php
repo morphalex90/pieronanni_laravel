@@ -30,6 +30,19 @@ it('shows the year each selected project was published', function (): void {
     expect($html)->toMatch('/ApexMidnight<\/a>\s*<span[^>]*> · 2026<\/span>/');
 });
 
+it('tags selected project links with cv utm parameters, keeping existing queries and skipping archive snapshots', function (): void {
+    $freelanceJob = Job::factory()->create(['company' => ['name' => 'Piero Nanni', 'url' => 'https://pieronanni.me']]);
+    Project::factory()->for($freelanceJob)->create(['title' => 'OctoURL', 'url' => 'https://octourl.com/?ref=home']);
+    Project::factory()->for($freelanceJob)->create(['title' => 'La Buona Bottega', 'url' => 'https://web.archive.org/web/20230601131559/https://www.labuonabottega.it/']);
+    Project::factory()->for(Job::factory())->create(['title' => 'Worcester Bosch', 'url' => 'https://www.worcester-bosch.co.uk']);
+
+    $html = app(RenderCv::class)->html();
+
+    expect($html)->toContain('href="https://octourl.com/?ref=home&amp;utm_source=cv&amp;utm_medium=pdf&amp;utm_campaign=selected_projects"')
+        ->toContain('href="https://web.archive.org/web/20230601131559/https://www.labuonabottega.it/"')
+        ->toContain('href="https://www.worcester-bosch.co.uk"');
+});
+
 it('leaves out projects hidden from the cv', function (): void {
     $freelanceJob = Job::factory()->create(['company' => ['name' => 'Piero Nanni', 'url' => 'https://pieronanni.me']]);
     Project::factory()->for($freelanceJob)->create(['title' => 'OctoURL']);

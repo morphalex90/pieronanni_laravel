@@ -3,7 +3,7 @@
         'Languages' => ['PHP', 'JavaScript', 'TypeScript', 'SQL', 'HTML5', 'CSS3 / Sass', 'BEM'],
         'Back-end' => ['Laravel', 'REST APIs', 'MySQL', 'Redis', 'Queues', 'Filament', 'Stripe', 'WebSockets'],
         'Front-end' => ['React', 'Next.js', 'Inertia.js', 'Tailwind CSS', 'Vite', 'Bootstrap', 'jQuery'],
-        'CMS & Platforms' => ['WordPress (Gutenberg, ACF)', 'Drupal', 'Headless CMS (Storyblok, Contentful)'],
+        'CMS & Platforms' => ['WordPress (Gutenberg, ACF)', 'Drupal', 'Headless CMS (Storyblok)'],
         'Tools & DevOps' => ['Git', 'Docker', 'CI/CD', 'AWS (S3)', 'Linux / Shell', 'Testing (Pest, PHPUnit)'],
     ];
 
@@ -163,7 +163,7 @@
                         @foreach ($selectedProjects as $project)
                             <div class="keep-together">
                                 <p>
-                                    <a href="{{ $project->url }}" class="font-bold text-[#1A5276]">{{ $project->title }}</a>
+                                    <a href="{{ $selectedProjectUrls[$project->id] }}" class="font-bold text-[#1A5276]">{{ $project->title }}</a>
                                     @if ($project->published_at)
                                         <span class="text-[#888888]"> · {{ Carbon\Carbon::parse($project->published_at)->format('Y') }}</span>
                                     @endif
