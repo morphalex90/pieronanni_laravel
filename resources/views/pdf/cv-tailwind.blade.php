@@ -202,6 +202,7 @@
                     <ul class="space-y-1 text-[12px]">
                         <li><span class="font-bold">Italian</span> · Native</li>
                         <li><span class="font-bold">English</span> · Fluent</li>
+                        <li><span class="font-bold">Spanish</span> · Basic</li>
                     </ul>
                 </section>
             </div>
