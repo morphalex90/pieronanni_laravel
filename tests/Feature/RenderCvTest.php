@@ -27,7 +27,7 @@ it('shows the year each selected project was published', function (): void {
 
     $html = app(RenderCv::class)->html();
 
-    expect($html)->toMatch('/ApexMidnight<\/a>\s*<span[^>]*> · 2026<\/span>/');
+    expect($html)->toMatch('/ApexMidnight<\/a>\s*<span[^>]*>\s*·\s*2026\s*<\/span>/');
 });
 
 it('tags selected project links with cv utm parameters, keeping existing queries and skipping archive snapshots', function (): void {
